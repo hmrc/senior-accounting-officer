@@ -18,6 +18,7 @@ http:
         "submitterName": "Submittername",
         "saoName": "SubmitterTestName",
         "saoEmail": "test@email.com",
+        "saoDeclarationName":"saoname",
         "companies": [
           {
             "crn": "12435678",
