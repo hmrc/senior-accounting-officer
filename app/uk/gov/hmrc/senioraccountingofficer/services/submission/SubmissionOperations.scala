@@ -230,7 +230,7 @@ class SubmissionOperations @Inject() (
   )
 
   private def uploadPdf(data: SubmissionData)(using HeaderCarrier): Future[Unit] = {
-    val source = data.kind match {
+    val sourceEnglish = data.kind match {
       case Notification =>
         pdf.generateNotificationPdf(
           NotificationDpsRequest.toPdfNotification(
@@ -239,7 +239,8 @@ class SubmissionOperations @Inject() (
             required(data.reference, "reference"),
             required(data.submittedAt, "submittedAt"),
             required(data.notification, "notification")
-          )
+          ),
+          isWelsh = false
         )
       case Certificate =>
         pdf.generateCertificatePdf(
@@ -251,10 +252,26 @@ class SubmissionOperations @Inject() (
           )
         )
     }
+
+    val sourceWelsh = (data.kind, data.isWelsh) match {
+      case (Notification, true) =>
+        Some(pdf.generateNotificationPdf(
+          NotificationDpsRequest.toPdfNotification(
+            data.subscriptionId,
+            required(data.subscription, "subscription"),
+            required(data.reference, "reference"),
+            required(data.submittedAt, "submittedAt"),
+            required(data.notification, "notification")
+          ),
+          isWelsh = true
+        ))
+      case _ => None
+    }
+
     objectStore
       .putObject(
         path = pdfPath(data),
-        content = source,
+        content = sourceEnglish,
         retentionPeriod = RetentionPeriod.OneWeek,
         contentType = Some("application/pdf"),
         owner = owner

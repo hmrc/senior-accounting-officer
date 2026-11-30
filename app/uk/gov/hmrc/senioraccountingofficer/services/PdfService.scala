@@ -27,11 +27,10 @@ import uk.gov.hmrc.senioraccountingofficer.models.dps.NominatedCompany
 import uk.gov.hmrc.senioraccountingofficer.models.requests.{CompanyStatus, CompanyType}
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
 import uk.gov.hmrc.senioraccountingofficer.utils.OpenHtmlToPdfService
-import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, NotificationPdfView}
+import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, NotificationPdfView, NotificationPdfViewWelsh}
 
 import scala.collection.mutable.ListBuffer
 import scala.concurrent.{ExecutionContext, Future, blocking}
-
 import java.io.{PipedInputStream, PipedOutputStream}
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -44,8 +43,8 @@ class PdfService @Inject() (
     messagesApi: MessagesApi
 )(implicit val ec: ExecutionContext, actorSystem: ActorSystem) {
 
-  def generateNotificationPdf(notification: Notification): Source[ByteString, ?] = {
-    val html = notificationPdfTemplate(notification).toString
+  def generateNotificationPdf(notification: Notification, isWelsh: Boolean): Source[ByteString, ?] = {
+    val html = if(isWelsh) notificationPdfTemplateWelsh(notification).toString else notificationPdfTemplate(notification).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
 
