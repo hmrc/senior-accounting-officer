@@ -18,6 +18,7 @@ http:
         "submitterName": "Submittername",
         "saoName": "SubmitterTestName",
         "saoEmail": "test@email.com",
+        "saoDeclarationName":"saoname",
         "companies": [
           {
             "crn": "12435678",
@@ -63,7 +64,7 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        if (res.status === 200) {
+        if (res.status === 201) {
           bru.setVar('certificateReference', res.body.certificateRef);
         }
 
