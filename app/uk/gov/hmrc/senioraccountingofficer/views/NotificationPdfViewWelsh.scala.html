@@ -1,0 +1,163 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
+@import scala.io.Source
+
+@this()
+@(notification: Notification)
+
+@styles() = @{
+  Source.fromResource("pdf/stylesheets/notification.css").mkString("")
+}
+
+<!DOCTYPE html>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+    <head>
+        <title>Senior Accounting Officer Notification submission record</title>
+        <meta name="author" content="HMRC forms service"/>
+        <meta name="subject" content="SAO notification submission record"/>
+        <meta name="Creator" content="HMRC forms service"/>
+        <style>@styles()</style>
+    </head>
+    <body>
+        <div class="logo-container">
+            <img class="logo" src="gov-uk-logo.png" alt="GOV.UK"/>
+            <div class="logo-text">Hysbysiad a thystysgrif Uwch-swyddog Cyfrifyddu</div>
+        </div>
+        <bookmarks>
+            <bookmark name="Submission" href="#submission"/>
+            <bookmark name="Registration" href="#registration" />
+            <bookmark name="Senior Accounting Officer (SAO)" href="#senior-accounting-officer"/>
+            <bookmark name="Additional information about your notification" href="#additional-information"/>
+            <bookmark name="Companies in your notification" href="#companies-list"/>
+        </bookmarks>
+        <main>
+            <div>
+                <h1>Cofnod o gyflwyno hysbysiad</h1>
+                <h2 id="submission">Cyflwyno</h2>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th class="bold">Dyddiad cyflwyno</th>
+                            <td>@notification.submissionDateTime amser yn y DU</td>
+                        </tr>
+                        <tr>
+                            <th class="bold">Cyfeirnod cyflwyno</th>
+                            <td>@notification.submissionId</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h2 id="registration">Cofrestriad</h2>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th class="bold">Enw’r cwmni</th>
+                            <td>@notification.nominatedCompany.name</td>
+                        </tr>
+                        <tr>
+                            <th class="bold">CRN</th>
+                            <td>@notification.nominatedCompany.crn.getOrElse("Heb roi un")</td>
+                        </tr>
+                        <tr>
+                            <th class="bold">UTR</th>
+                            <td>@notification.nominatedCompany.utr</td>
+                        </tr>
+                        <tr>
+                            <th class="bold">Dyddiad cofrestru</th>
+                            <td>@notification.subscriptionCreationDateTime amser yn y DU</td>
+                        </tr>
+                        <tr>
+                            <th class="bold">Cyfeirnod cofrestru</th>
+                            <td>@notification.subscriptionId</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h2 id="senior-accounting-officer">Uwch-swyddog Cyfrifyddu (SAO)</h2>
+                <table>
+                    @notification.saoHistory match {
+                      case sao:: Nil => {
+                          <tr>
+                              <th class="bold">enw SAO</th>
+                              <td>@sao.name</td>
+                          </tr>
+                      }
+                      case lastSao::tail => {
+                          <tr>
+                              <th class="bold">SAO ar ddiwedd y flwyddyn ariannol</th>
+                              <td>@lastSao.name</td>
+                          </tr>
+                          <tr>
+                              <th class="bold">Dyddiad dechrau</th>
+                              <td>@lastSao.startDate.fold("")(identity)</td>
+                          </tr>
+                          @tail.toArray.zipWithIndex.map { case (sao, index) =>
+                            <tr>
+                                @if(index == 0) {
+                                   <th class="bold">SAO cyn @lastSao.name</th>
+                                } else {
+                                   <th class="bold">SAO cyn @tail(index - 1).name</th>
+                                }
+                                <td>@sao.name</td>
+                            </tr>
+                            <tr>
+                                <th class="bold">Dyddiad dechrau</th>
+                                <td>@sao.startDate.fold("")(identity)</td>
+                            </tr>
+                            <tr>
+                                <th class="bold">Dyddiad dod i ben</th>
+                                <td>@sao.endDate.fold("")(identity)</td>
+                            </tr>
+                          }
+                      }
+                    }
+                </table>
+                <tables-page>
+                    <h2 id="additional-information">Gwybodaeth ychwanegol am eich hysbysiad</h2>
+                    <p>@notification.additionalInformation.getOrElse("Heb roi un")</p>
+                </tables-page>
+                <tables-page>
+                    <h2 id="companies-list">Cwmnïau yn eich hysbysiad</h2>
+                    <p>Mae’r rhestr hon yn dod o’ch templed cyflwyno. Mae’n dangos bod @notification.saoHistory.head.name yn gyfrifol am @notification.companies.size o gwmnïau yn y flwyddyn ariannol.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Enw’r cwmni</th>
+                                <th>CRN</th>
+                                <th>UTR</th>
+                                <th>Math</th>
+                                <th>Status</th>
+                                <th>Dyddiad dod i ben y flwyddyn ariannol</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for(company <- notification.companies) {
+                                <tr>
+                                    <td class="bold">@company.companyName</td>
+                                    <td>@company.crn</td>
+                                    <td>@company.utr</td>
+                                    <td>@company.companyType</td>
+                                    <td>@company.status</td>
+                                    <td>@company.financialYearEndDate</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </tables-page>
+            </div>
+        </main>
+    </body>
+</html>

@@ -192,7 +192,8 @@ class NotificationService @Inject() (
             notificationReference,
             notificationDateTime,
             request
-          )
+          ),
+          request.isWelsh
         )
       )
     )

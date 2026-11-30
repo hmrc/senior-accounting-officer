@@ -42,7 +42,8 @@ final case class SubmissionData(
     pdfStored: Boolean = false,
     prepared: Option[PreparedSdesSubmission] = None,
     auditTags: AuditTags,
-    auditGeneratedAt: Option[Instant] = None
+    auditGeneratedAt: Option[Instant] = None,
+    isWelsh: Boolean = false
 ) {
 
   def scopeKey: String = SubmissionData.scopeKey(subscriptionId, kind, idempotencyKey)
@@ -111,7 +112,8 @@ object SubmissionData {
       correlationId = correlationId,
       notification = Some(request.copy(idempotencyKey = None)),
       certificate = None,
-      auditTags = auditTags
+      auditTags = auditTags,
+      isWelsh = request.isWelsh
     )
 
   def certificate(
