@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.senioraccountingofficer.controllers
 
+import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, IdentifierAction}
 import uk.gov.hmrc.senioraccountingofficer.models.requests.NotificationRequest
@@ -23,7 +24,6 @@ import uk.gov.hmrc.senioraccountingofficer.models.submission.{AuditTags, Submiss
 import uk.gov.hmrc.senioraccountingofficer.services.submission.SubmissionService
 
 import scala.concurrent.ExecutionContext
-
 import javax.inject.{Inject, Provider}
 
 class NotificationController @Inject() (
@@ -32,9 +32,15 @@ class NotificationController @Inject() (
     ensureCorrelationId: EnsureCorrelationIdAction,
     submissions: Provider[SubmissionService]
 )(using ExecutionContext)
-    extends BaseController(cc) {
+    extends BaseController(cc)
+    with I18nSupport {
   def postNotificationWithFaultTolerance: Action[String] =
     (identify andThen ensureCorrelationId).async(parse.tolerantText) { implicit request =>
+      val isWelsh = request.lang.code match {
+        case "cy" => true
+        case _    => false
+      }
+      
       ValidateRequest.as[NotificationRequest] { payload =>
         submissions
           .get()
@@ -43,7 +49,8 @@ class NotificationController @Inject() (
               subscriptionId = request.saoSubscriptionId,
               correlationId = getCorrelationId,
               request = payload,
-              auditTags = AuditTags.from(path = request.path, hc = hc)
+              auditTags = AuditTags.from(path = request.path, hc = hc),
+              isWelsh = isWelsh
             )
           )
       }

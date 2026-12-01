@@ -43,7 +43,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers with OptionValue
           )
         ),
         saos = Saos(List(Sao(name = PersonName(saoName), fromDate = Some(fromDate), toDate = Some(toDate)))),
-        remarks = Some(FreeText(remarks))
+        remarks = Some(FreeText(remarks)),
+        isWelsh = true
       )
 
       val expected = NotificationDpsRequest(

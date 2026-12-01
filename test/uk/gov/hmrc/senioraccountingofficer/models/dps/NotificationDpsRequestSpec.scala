@@ -55,7 +55,8 @@ class NotificationDpsRequestSpec extends AnyWordSpec with Matchers {
             )
           )
         ),
-        remarks = None
+        remarks = None,
+        isWelsh = true
       )
 
       val result = NotificationDpsRequest.toPdfNotification(

@@ -168,7 +168,7 @@ class NotificationServiceSpec
   }
 
   def configurePdfGeneration(): Unit = {
-    when(mockPdfService.generateNotificationPdf(any())).thenReturn(objectStoreFileContent)
+    when(mockPdfService.generateNotificationPdf(any(), any())).thenReturn(objectStoreFileContent)
   }
 
   "postNotification" - {
@@ -539,7 +539,8 @@ object NotificationServiceSpec {
     NotificationRequest(
       NotificationCompanies(List.empty),
       Saos(List.empty),
-      None
+      None,
+      isWelsh = true
     )
 
   val exampleSubscriptionId        = "123"
