@@ -124,7 +124,8 @@ class NotificationControllerSpec extends AnyWordSpec with Matchers with GuiceOne
               )
             )
           ),
-          remarks = Some(FreeText("non-empty string"))
+          remarks = Some(FreeText("non-empty string")),
+          isWelsh = true
         )
 
       verify(mockNotificationService, times(1))
@@ -297,7 +298,8 @@ object NotificationControllerSpec {
         "toDate"   -> "2025-03-31"
       )
     ),
-    "remarks" -> "non-empty string"
+    "remarks" -> "non-empty string",
+    "isWelsh" -> true
   )
 
   private val invalidPayload: JsObject = Json.obj(

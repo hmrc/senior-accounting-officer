@@ -310,7 +310,7 @@ class ObjectStoreServiceSpec
   }
 
   "downloadSubmissionPdf" - {
-    "must download the notification pdf from the path the backend stores it at" in {
+    "must download the notification pdf from the path the backend stores it at - English" in {
       val expectedPath = Path
         .Directory(s"/senior-accounting-officer/$hashedSaoSubscriptionId/")
         .file(s"${notificationReference}_SAO_Notification.pdf")
@@ -331,7 +331,37 @@ class ObjectStoreServiceSpec
       ).thenReturn(Future.successful(Some(storedObject)))
 
       val result =
-        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification)
+        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = false)
+
+      result.futureValue mustBe Some(storedObject)
+      verify(mockObjectStoreClient).getObject[Source[ByteString, NotUsed]](
+        path = meq(expectedPath),
+        owner = meq(ObjectStoreService.objectStoreOwner)
+      )(using any(), any())
+    }
+
+    "must download the notification pdf from the path the backend stores it at - Welsh" in {
+      val expectedPath = Path
+        .Directory(s"/senior-accounting-officer/$hashedSaoSubscriptionId/")
+        .file(s"${notificationReference}_SAO_Notification_cy.pdf")
+      val storedObject = ObjectStoreObject(
+        expectedPath,
+        Source.single(ByteString("pdf-content")),
+        ObjectMetadata("application/pdf", 11, Md5Hash("hash"), Instant.now(), Map.empty)
+      )
+
+      when(
+        mockObjectStoreClient.getObject[Source[ByteString, NotUsed]](
+          path = any(),
+          owner = any()
+        )(using
+          any(),
+          any()
+        )
+      ).thenReturn(Future.successful(Some(storedObject)))
+
+      val result =
+        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = true)
 
       result.futureValue mustBe Some(storedObject)
       verify(mockObjectStoreClient).getObject[Source[ByteString, NotUsed]](
@@ -361,7 +391,7 @@ class ObjectStoreServiceSpec
       ).thenReturn(Future.successful(Some(storedObject)))
 
       val result =
-        SUT.downloadSubmissionPdf(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate)
+        SUT.downloadSubmissionPdf(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = false)
 
       result.futureValue mustBe Some(storedObject)
       verify(mockObjectStoreClient).getObject[Source[ByteString, NotUsed]](
@@ -382,7 +412,7 @@ class ObjectStoreServiceSpec
       ).thenReturn(Future.successful(None))
 
       val result =
-        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification)
+        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = true)
 
       result.futureValue mustBe None
     }
@@ -401,14 +431,14 @@ class ObjectStoreServiceSpec
       ).thenReturn(Future.failed(expectedException))
 
       val result =
-        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification)
+        SUT.downloadSubmissionPdf(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = true)
 
       result.failed.futureValue mustBe expectedException
     }
 
     malformedReferences.foreach { reference =>
       s"must return None without calling object store for the reference '$reference'" in {
-        val result = SUT.downloadSubmissionPdf(saoSubscriptionId, reference, SubmissionDocumentType.Notification)
+        val result = SUT.downloadSubmissionPdf(saoSubscriptionId, reference, SubmissionDocumentType.Notification, isWelsh = true)
 
         result.futureValue mustBe None
         verifyNoInteractions(mockObjectStoreClient)

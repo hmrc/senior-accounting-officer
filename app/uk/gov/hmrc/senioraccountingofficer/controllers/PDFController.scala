@@ -17,18 +17,14 @@
 package uk.gov.hmrc.senioraccountingofficer.controllers
 
 import play.api.Logging
+import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
-import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{
-  EnsureCorrelationIdAction,
-  EnsureSaoSubscriptionIdAction,
-  IdentifierAction
-}
+import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, EnsureSaoSubscriptionIdAction, IdentifierAction}
 import uk.gov.hmrc.senioraccountingofficer.repositories.submission.SubmissionStateRepository
 import uk.gov.hmrc.senioraccountingofficer.services.ObjectStoreService
 import uk.gov.hmrc.senioraccountingofficer.services.SubmissionDocumentType.{Certificate, Notification}
 
 import scala.concurrent.{ExecutionContext, Future}
-
 import javax.inject.Inject
 
 class PDFController @Inject() (
@@ -40,7 +36,8 @@ class PDFController @Inject() (
 )(using
     ExecutionContext
 ) extends BaseController(cc)
-    with Logging {
+    with Logging
+    with I18nSupport {
 
   def pdfStatusCertificate(saoSubscriptionId: String, certificateReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
@@ -76,9 +73,14 @@ class PDFController @Inject() (
         }
     }
 
-  def getPDFNotification(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean): Action[AnyContent] =
+  def getPDFNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
+        val isWelsh = req.lang.code match {
+          case "cy" => true
+          case _    => false
+        }
+        
         objectStore
           .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification, isWelsh)
           .map {

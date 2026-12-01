@@ -163,16 +163,17 @@ class SubmissionOperationsSpec
     }
 
     "missing required fields" - {
-      val missingFields: Seq[(String, SubmissionData => SubmissionData, Seq[SubmissionStep])] = Seq(
-        ("subscription", _.copy(subscription = None), Seq(RetrieveCustomer, InitialPdf, SendEmail, PackageDocumentum)),
-        ("reference", _.copy(reference = None), Seq(InitialPdf, SendEmail, EnsurePdf, PackageDocumentum)),
-        ("submittedAt", _.copy(submittedAt = None), Seq(InitialPdf, SendEmail, PackageDocumentum)),
-        ("prepared", _.copy(preparedEnglish = None), Seq(NotifySdes))
+      val missingFields: Seq[(String, SubmissionData => SubmissionData, Seq[SubmissionStep], Boolean)] = Seq(
+        ("subscription", _.copy(subscription = None), Seq(RetrieveCustomer, InitialPdf, SendEmail, PackageDocumentum), false),
+        ("reference", _.copy(reference = None), Seq(InitialPdf, SendEmail, EnsurePdf, PackageDocumentum), false),
+        ("submittedAt", _.copy(submittedAt = None), Seq(InitialPdf, SendEmail, PackageDocumentum), false),
+        ("preparedEnglish", _.copy(preparedEnglish = None), Seq(NotifySdes), false),
+        ("preparedWelsh", _.copy(preparedWelsh = None), Seq(NotifySdes), true)
       )
 
       for {
-        kind                        <- SubmissionKind.values
-        (field, removeField, steps) <- missingFields ++ Seq(
+        kind                                 <- SubmissionKind.values
+        (field, removeField, steps, isWelsh) <- missingFields ++ Seq(
           if kind == SubmissionKind.Notification then
             (
               "notification",
@@ -315,7 +316,7 @@ class SubmissionOperationsSpec
     "generate and upload a missing PDF before delivery" in {
       when(mockObjectStoreClient.getObject[Source[ByteString, NotUsed]](any(), any())(using any(), any()))
         .thenReturn(Future.successful(None), Future.successful(Some(stored)))
-      when(mockPdfService.generateNotificationPdf(any())).thenReturn(Source.single(ByteString("new-pdf")))
+      when(mockPdfService.generateNotificationPdf(any(), any())).thenReturn(Source.single(ByteString("new-pdf")))
       when(
         mockObjectStoreClient.putObject(any(), any[Source[ByteString, ?]](), any(), any(), any(), any())(using
           any(),
@@ -329,13 +330,13 @@ class SubmissionOperationsSpec
       result.operationFinished mustBe true
       val successors = operations.successors(result)
       successors.map(_.step) mustBe Seq(PackageDocumentum)
-      verify(mockPdfService).generateNotificationPdf(any())
+      verify(mockPdfService).generateNotificationPdf(any(), any())
     }
 
     "SDES notification" - {
       "refresh an existing PDF once and use the rebuilt ZIP details after a PDF replay" in {
         existingPdf()
-        when(mockPdfService.generateNotificationPdf(any())).thenReturn(Source.single(ByteString("new-pdf")))
+        when(mockPdfService.generateNotificationPdf(any(), any())).thenReturn(Source.single(ByteString("new-pdf")))
         when(
           mockObjectStoreClient.putObject(any(), any[Source[ByteString, ?]](), any(), any(), any(), any())(using
             any(),
@@ -359,7 +360,7 @@ class SubmissionOperationsSpec
         verifyNoInteractions(mockSdesConnector)
         val notified = operations.execute(operations.successors(packaged).head).futureValue
         operations.successors(notified) mustBe empty
-        verify(mockPdfService).generateNotificationPdf(any())
+        verify(mockPdfService).generateNotificationPdf(any(), any())
         verify(mockObjectStoreClient).putObject(
           any(),
           any[Source[ByteString, ?]](),

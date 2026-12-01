@@ -23,7 +23,6 @@ final case class NotificationRequest(
     companies: NotificationCompanies,
     saos: Saos,
     remarks: Option[FreeText],
-    isWelsh: Boolean,
     idempotencyKey: Option[String] = None
 )
 

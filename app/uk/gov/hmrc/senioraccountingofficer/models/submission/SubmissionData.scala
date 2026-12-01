@@ -103,7 +103,8 @@ object SubmissionData {
       subscriptionId: String,
       correlationId: String,
       request: NotificationRequest,
-      auditTags: AuditTags
+      auditTags: AuditTags,
+      isWelsh: Boolean
   ): SubmissionData =
     SubmissionData(
       orchestrationId = UUID.randomUUID().toString,
@@ -114,7 +115,7 @@ object SubmissionData {
       notification = Some(request.copy(idempotencyKey = None)),
       certificate = None,
       auditTags = auditTags,
-      isWelsh = request.isWelsh
+      isWelsh = isWelsh
     )
 
   def certificate(
