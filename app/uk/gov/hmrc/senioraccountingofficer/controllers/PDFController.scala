@@ -55,7 +55,7 @@ class PDFController @Inject() (
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
         objectStore
-          .downloadSubmissionPdf(saoSubscriptionId, certificateReference, Certificate)
+          .downloadSubmissionPdf(saoSubscriptionId, certificateReference, Certificate, isWelsh = false)
           .map {
             case Some(pdf) =>
               Ok.chunked(pdf.content)
@@ -76,11 +76,11 @@ class PDFController @Inject() (
         }
     }
 
-  def getPDFNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
+  def getPDFNotification(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
         objectStore
-          .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification)
+          .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification, isWelsh)
           .map {
             case Some(pdf) =>
               Ok.chunked(pdf.content)
