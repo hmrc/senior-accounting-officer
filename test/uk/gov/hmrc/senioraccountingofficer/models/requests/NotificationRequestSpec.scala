@@ -53,7 +53,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
              |{
              | "saos": ${Json.toJson(testSaos)},
              | "companies" : ${Json.toJson(testCompanies)},
-             | "remarks": "$remarks"
+             | "remarks": "$remarks",
+             | "isWelsh": true
              |}""".stripMargin)
         .validate[NotificationRequest]
 
@@ -61,7 +62,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         NotificationRequest(
           saos = Saos(List(testSao)),
           companies = testCompanies,
-          remarks = Some(FreeText(remarks))
+          remarks = Some(FreeText(remarks)),
+          isWelsh = true
         )
       )
     }
@@ -89,7 +91,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         .parse(s"""
              |{
              | "saos": ${Json.toJson(testSaos)},
-             | "companies" : ${Json.toJson(testCompanies)}
+             | "companies" : ${Json.toJson(testCompanies)},
+             | "isWelsh": true
              |}""".stripMargin)
         .validate[NotificationRequest]
 
@@ -97,7 +100,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         NotificationRequest(
           saos = Saos(List(testSao)),
           companies = testCompanies,
-          remarks = None
+          remarks = None,
+          isWelsh = true
         )
       )
     }
