@@ -37,6 +37,7 @@ import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, Notif
 import scala.concurrent.ExecutionContext
 
 import java.time.LocalDateTime
+import play.api.i18n.MessagesApi
 
 class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with GuiceOneAppPerSuite {
 
@@ -50,9 +51,10 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
   val mockNotificationPdfTemplate: NotificationPdfView = mock[NotificationPdfView]
   val mockCertificatePdfTemplate: CertificatePdfView   = mock[CertificatePdfView]
   val mockPdfRendererBuilder: PdfRendererBuilder       = mock[PdfRendererBuilder]
+  val mockMessagesApi: MessagesApi       = mock[MessagesApi]
 
   val service: PdfService =
-    PdfService(mockOpenHtmlToPdfService, mockNotificationPdfTemplate, mockCertificatePdfTemplate)
+    PdfService(mockOpenHtmlToPdfService, mockNotificationPdfTemplate, mockCertificatePdfTemplate, mockMessagesApi)
 
   "PdfService" must {
     "return Source object after Notification Pdf generation" in {
@@ -72,7 +74,7 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
       val certificate = PdfTestData.testCertificateData(3, None, None)
       val txt         = "certificate"
       val html        = s"<p>$txt</p>"
-      when(mockCertificatePdfTemplate.apply(any())).thenReturn(Html(html))
+      when(mockCertificatePdfTemplate.apply(any(), any())).thenReturn(Html(html))
       when(mockCertificatePdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 

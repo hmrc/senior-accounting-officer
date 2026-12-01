@@ -34,11 +34,14 @@ import java.io.{PipedInputStream, PipedOutputStream}
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import play.api.i18n.MessagesApi
+import play.api.i18n.Lang
 
 class PdfService @Inject() (
     openHtmlToPdfService: OpenHtmlToPdfService,
     notificationPdfTemplate: NotificationPdfView,
-    certificatePdfTemplate: CertificatePdfView
+    certificatePdfTemplate: CertificatePdfView,
+    messagesApi: MessagesApi
 )(implicit val ec: ExecutionContext, actorSystem: ActorSystem) {
 
   def generateNotificationPdf(notification: Notification): Source[ByteString, ?] = {
@@ -49,7 +52,8 @@ class PdfService @Inject() (
   def generateCertificatePdf(
       certificate: Certificate
   ): Source[ByteString, ?] = {
-    val html = certificatePdfTemplate(certificate).toString
+    val messages = messagesApi.preferred(Seq(Lang(if certificate.isWelsh then "cy" else "en")))
+    val html     = certificatePdfTemplate(certificate, messages).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
 
@@ -73,7 +77,8 @@ object PdfService {
       saoEmail: String,
       submitterName: Option[String],
       companies: Seq[Certificate.Row],
-      additionalInformation: Option[String] = None
+      additionalInformation: Option[String] = None,
+      isWelsh: Boolean = true
   )
 
   object Certificate {
