@@ -98,10 +98,11 @@ object DocumentumPackageService {
   def stagedPdfObjectStorePath(
       subscriptionId: String,
       submissionId: String,
-      submissionType: SubmissionType
+      submissionType: SubmissionType,
+      welshSuffix: String
   ): Path.File =
     Path
       .Directory(s"/senior-accounting-officer/${SubscriptionIdHash.hex(subscriptionId)}/")
-      .file(s"${submissionId}_SAO_${submissionType.documentumName}.pdf")
+      .file(s"${submissionId}_SAO_${submissionType.documentumName}$welshSuffix.pdf")
 
 }

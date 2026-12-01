@@ -168,7 +168,7 @@ class SubmissionOrchestrationISpec
   "Failure retention" must {
     "extend legacy failures from their failure time but leave expired records alone" in {
       clock.set(Instant.parse("2030-07-01T10:00:00Z"))
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -196,7 +196,7 @@ class SubmissionOrchestrationISpec
     }
 
     "extend the whole orchestration from a stable failure timestamp and preserve it during replay" in {
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       queues(EnsurePdf).enqueue(submission.next(EnsurePdf)).futureValue
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
@@ -222,7 +222,7 @@ class SubmissionOrchestrationISpec
 
   "Configured SDES replay" must {
     "replay a successful notification once per configured run ID" in {
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       run(NotifySdes)
       for runId <- Seq("first", "second", "first", "second") do {
@@ -241,7 +241,7 @@ class SubmissionOrchestrationISpec
 
     "replay a configured failure at the configured UTC time and complete successfully" in {
       clock.set(Instant.parse("2030-07-01T10:59:00Z"))
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -271,7 +271,7 @@ class SubmissionOrchestrationISpec
     }
 
     "atomically replay only once, execute the notification again and preserve its data" in {
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -295,7 +295,7 @@ class SubmissionOrchestrationISpec
     }
 
     "ignore pending, active, missing and expired work items" in {
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       val repository = queues(NotifySdes)
       repository.replaySdes(submission.data.orchestrationId, "test-run").futureValue mustBe false
@@ -325,7 +325,7 @@ class SubmissionOrchestrationISpec
       clock.set(Instant.parse("2030-07-01T08:59:00Z"))
       val oldPackage = preparedSdesSubmission.copy(checksum = "old-checksum")
       val newPackage = oldPackage.copy(checksum = "new-checksum", contentLength = 200L)
-      val submission = command(EnsurePdf).copy(data = data().copy(prepared = Some(oldPackage)))
+      val submission = command(EnsurePdf).copy(data = data().copy(preparedEnglish = Some(oldPackage)))
       seed(submission)
       run(EnsurePdf)
       run(PackageDocumentum)
@@ -358,7 +358,7 @@ class SubmissionOrchestrationISpec
         Future.successful(
           item.copy(
             operationFinished = true,
-            data = if item.step == PackageDocumentum then item.data.copy(prepared = Some(newPackage)) else item.data
+            data = if item.step == PackageDocumentum then item.data.copy(preparedEnglish = Some(newPackage)) else item.data
           )
         )
       }.when(mockSubmissionOperations).execute(any())(using any())
@@ -368,7 +368,7 @@ class SubmissionOrchestrationISpec
       run(PackageDocumentum)
       val notification = entries(NotifySdes).head
       notification.status mustBe ProcessingStatus.Failed
-      notification.item.data.prepared mustBe Some(newPackage)
+      notification.item.data.preparedEnglish mustBe Some(newPackage)
       notification.item.failure mustBe None
       notification.item.pdfReplayRequestedAt mustBe replay.item.pdfReplayRequestedAt
       notification.item.expiresAt mustBe replay.item.expiresAt

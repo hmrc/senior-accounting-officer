@@ -44,7 +44,7 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
   ): Future[Boolean] =
     isPdfAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate)
 
-  def downloadSubmissionPdf(saoSubscriptionId: String, reference: String, documentType: SubmissionDocumentType)(using
+  def downloadSubmissionPdf(saoSubscriptionId: String, reference: String, documentType: SubmissionDocumentType, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Option[ObjectStoreObject[Source[ByteString, NotUsed]]]] =
     if !isWellFormedReference(reference) then {
@@ -53,7 +53,7 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
     } else {
       objectStoreClient
         .getObject[Source[ByteString, NotUsed]](
-          path = submissionDirectory(saoSubscriptionId).file(documentType.pdfFileName(reference)),
+          path = submissionDirectory(saoSubscriptionId).file(documentType.pdfFileName(reference, isWelsh)),
           owner = objectStoreOwner
         )
         .recoverWith { case NonFatal(e) =>
@@ -76,7 +76,7 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
         )
         .map {
           _.objectSummaries.exists { case ObjectSummary(Path.File(_, fileName), _, _) =>
-            fileName == documentType.pdfFileName(reference)
+            fileName == documentType.pdfFileName(reference, isWelsh = false)
           }
         }
         .recoverWith { case NonFatal(e) =>
@@ -117,5 +117,8 @@ enum SubmissionDocumentType(val documentName: String) {
   case Notification extends SubmissionDocumentType("Notification")
   case Certificate  extends SubmissionDocumentType("Certificate")
 
-  def pdfFileName(reference: String): String = s"${reference}_SAO_$documentName.pdf"
+  def pdfFileName(reference: String, isWelsh: Boolean): String = {
+    val welshSuffix = if(isWelsh) "_cy" else ""
+    s"${reference}_SAO_$documentName$welshSuffix.pdf"
+  }
 }

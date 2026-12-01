@@ -167,7 +167,7 @@ class SubmissionOperationsSpec
         ("subscription", _.copy(subscription = None), Seq(RetrieveCustomer, InitialPdf, SendEmail, PackageDocumentum)),
         ("reference", _.copy(reference = None), Seq(InitialPdf, SendEmail, EnsurePdf, PackageDocumentum)),
         ("submittedAt", _.copy(submittedAt = None), Seq(InitialPdf, SendEmail, PackageDocumentum)),
-        ("prepared", _.copy(prepared = None), Seq(NotifySdes))
+        ("prepared", _.copy(preparedEnglish = None), Seq(NotifySdes))
       )
 
       for {
@@ -349,13 +349,13 @@ class SubmissionOperationsSpec
         when(mockSdesConnector.notifyFileReady(any(), any(), any(), any(), any())(using any()))
           .thenReturn(Future.successful(HttpResponse(ACCEPTED)))
         val submission = command(EnsurePdf).copy(
-          data = data().copy(prepared = Some(rebuilt.copy(checksum = "stale-checksum", contentLength = 100L))),
+          data = data().copy(preparedEnglish = Some(rebuilt.copy(checksum = "stale-checksum", contentLength = 100L))),
           pdfReplayRequestedAt = Some(replayRequestedAt)
         )
         val ensured = operations.execute(submission).futureValue
         verifyNoInteractions(mockSdesConnector)
         val packaged = operations.execute(operations.successors(ensured).head).futureValue
-        packaged.data.prepared mustBe Some(rebuilt)
+        packaged.data.preparedEnglish mustBe Some(rebuilt)
         verifyNoInteractions(mockSdesConnector)
         val notified = operations.execute(operations.successors(packaged).head).futureValue
         operations.successors(notified) mustBe empty
@@ -398,7 +398,7 @@ class SubmissionOperationsSpec
             checksum = "md5",
             contentLength = 100
           )
-          val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(prepared)))
+          val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(prepared)))
           when(mockSdesConnector.notifyFileReady(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.successful(HttpResponse(status)))
 
@@ -422,7 +422,7 @@ class SubmissionOperationsSpec
       when(mockDocumentumPackageService.preparePackage(any(), any(), any())(using any()))
         .thenReturn(Future.successful(prepared))
       val result = operations.execute(command(PackageDocumentum)).futureValue
-      result.data.prepared mustBe Some(prepared)
+      result.data.preparedEnglish mustBe Some(prepared)
     }
 
     "notify SDES with the prepared parameters and complete on 202 or 204" in {
@@ -433,7 +433,7 @@ class SubmissionOperationsSpec
         checksum = "md5",
         contentLength = 100
       )
-      val submission = command(NotifySdes).copy(data = data().copy(prepared = Some(prepared)))
+      val submission = command(NotifySdes).copy(data = data().copy(preparedEnglish = Some(prepared)))
       for status <- Seq(ACCEPTED, NO_CONTENT) do {
         when(mockSdesConnector.notifyFileReady(any(), any(), any(), any(), any())(using any()))
           .thenReturn(Future.successful(HttpResponse(status)))
@@ -460,12 +460,12 @@ class SubmissionOperationsSpec
         checksum = "md5",
         contentLength = 100
       )
-      val submission = command(PackageDocumentum).copy(data = data().copy(prepared = Some(prepared)))
+      val submission = command(PackageDocumentum).copy(data = data().copy(preparedEnglish = Some(prepared)))
 
       val successors = operations.successors(submission)
 
       successors.map(_.step) mustBe Seq(NotifySdes)
-      successors.map(_.data.prepared) mustBe Seq(Some(prepared))
+      successors.map(_.data.preparedEnglish) mustBe Seq(Some(prepared))
     }
 
     "return customer retrieval after subscription retrieval" in {
