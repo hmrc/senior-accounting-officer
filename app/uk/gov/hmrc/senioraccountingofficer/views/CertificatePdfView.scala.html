@@ -213,7 +213,7 @@
                                     <td>@company.utr</td>
                                     <td>@company.companyType</td>
                                     <td>@company.status</td>
-                                    <td>@company.financialYearEndDate</td>
+                                    <td>@company.financialYearEndDate.format(dateFormatter)</td>
                                 </tr>
                             }
                             </tbody>
@@ -254,8 +254,13 @@
                     <td>@row.status</td>
                 </tr>
                 <tr>
+<<<<<<< HEAD
                     <th class="bold">@messages("pdf.certificate.qualifiedCertificates.financialYearEnd")</th>
                     <td>@row.financialYearEndDate</td>
+=======
+                    <th class="bold">Financial year end</th>
+                    <td>@row.financialYearEndDate.format(dateFormatter)</td>
+>>>>>>> 80b2174 (Non test changes)
                 </tr>
                 <tr>
                     <th class="bold">@messages("pdf.certificate.qualifiedCertificates.taxRegimes")</th>
