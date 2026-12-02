@@ -27,112 +27,112 @@
 <!DOCTYPE html>
 <html lang="en" class="govuk-template govuk-template--rebranded">
     <head>
-        <title>Senior Accounting Officer Certificate submission record</title>
-        <meta name="author" content="HMRC forms service"/>
-        <meta name="subject" content="SAO notification submission record"/>
-        <meta name="Creator" content="HMRC forms service"/>
+        <title>@messages("pdf.certificate.title")</title>
+        <meta name="author" content="@messages("pdf.certificate.metadata.author")"/>
+        <meta name="subject" content="@messages("pdf.certificate.metadata.subject")"/>
+        <meta name="creator" content="@messages("pdf.certificate.metadata.creator")"/>
         <style>@styles()</style>
     </head>
     <body>
         <div class="logo-container">
             <img class="logo" src="gov-uk-logo.png" alt="GOV.UK"/>
-            <div class="logo-text">Senior Accounting Officer notification and certificate</div>
+            <div class="logo-text">@messages("pdf.certificate.logoText")</div>
         </div>
         <bookmarks>
-            <bookmark name="Submission" href="#submission" />
-            <bookmark name="Registration" href="#registration" />
-            <bookmark name="Senior Accounting Officer (SAO)" href="#senior-accounting-officer" />
-            <bookmark name="Declaration" href="#declaration" />
-            <bookmark name="Additional information about your certificate" href="#additional-information" />
-            <bookmark name="Companies with a qualified certificate" href="#qualified-certificates" />
-            <bookmark name="Companies with an unqualified certificate" href="#unqualified-certificates" />
+            <bookmark name="@messages("pdf.certificate.bookmark.submission")" href="#submission" />
+            <bookmark name="@messages("pdf.certificate.bookmark.registration")" href="#registration" />
+            <bookmark name="@messages("pdf.certificate.bookmark.seniorAccountingOfficer")" href="#senior-accounting-officer" />
+            <bookmark name="@messages("pdf.certificate.bookmark.declaration")" href="#declaration" />
+            <bookmark name="@messages("pdf.certificate.bookmark.additionalInformation")" href="#additional-information" />
+            <bookmark name="@messages("pdf.certificate.bookmark.qualifiedCertificates")" href="#qualified-certificates" />
+            <bookmark name="@messages("pdf.certificate.bookmark.unqualifiedCertificates")" href="#unqualified-certificates" />
         </bookmarks>
         <main>
             <div>
                 <!-- SUBMISSION DETAILS -->
-                <h1>Certificate submission record</h1>
-                <h2 id="submission">Submission</h2>
+                <h1>@messages("pdf.certificate.heading")</h1>
+                <h2 id="submission">@messages("pdf.certificate.submission.subheading")</h2>
                 <table>
                     <tbody>
                         <tr>
-                            <th class="bold">Date of submission</th>
-                            <td>@certificate.submissionDateTime UK time</td>
+                            <th class="bold">@messages("pdf.certificate.submission.dateOfSubmission")</th>
+                            <td>@messages("pdf.certificate.submission.dateOfSubmissionFormat", certificate.submissionDateTime)</td>
                         </tr>
                         <tr>
-                            <th class="bold">Submission reference number</th>
+                            <th class="bold">@messages("pdf.certificate.submission.reference")</th>
                             <td>@certificate.submissionId</td>
                         </tr>
                     </tbody>
                 </table>
 
                 <!-- SUBSCRIPTION INFO -->
-                <h2 id="registration">Registration</h2>
+                <h2 id="registration">@messages("pdf.certificate.registration.subheading")</h2>
                 <table>
                     <tbody>
                         <tr>
-                            <th class="bold">Company name</th>
+                            <th class="bold">@messages("pdf.certificate.registration.companyName")</th>
                             <td>@certificate.nominatedCompany.name</td>
                         </tr>
                         <tr>
-                            <th class="bold">CRN</th>
+                            <th class="bold">@messages("pdf.certificate.registration.crn")</th>
                             <td>@certificate.nominatedCompany.crn.getOrElse("Not provided")</td>
                         </tr>
                         <tr>
-                            <th class="bold">UTR</th>
+                            <th class="bold">@messages("pdf.certificate.registration.utr")</th>
                             <td>@certificate.nominatedCompany.utr</td>
                         </tr>
                         <tr>
-                            <th class="bold">Date of registration</th>
+                            <th class="bold">@messages("pdf.certificate.registration.date")</th>
                             <td>@certificate.subscriptionCreationDateTime UK time</td>
                         </tr>
                         <tr>
-                            <th class="bold">Registration reference number</th>
+                            <th class="bold">@messages("pdf.certificate.registration.referenceNumber")</th>
                             <td>@certificate.subscriptionId</td>
                         </tr>
                     </tbody>
                 </table>
 
                 <!-- SAO -->
-                <h2 id="senior-accounting-officer">Senior Accounting Officer (SAO)</h2>
+                <h2 id="senior-accounting-officer">@messages("pdf.certificate.sao.subheading")</h2>
                 <table>
                     <tbody>
                         <tr>
-                            <th class="bold">SAO name</th>
+                            <th class="bold">@messages("pdf.certificate.sao.name")</th>
                             <td>@certificate.saoName</td>
                         </tr>
                         <tr>
-                            <th class="bold">SAO email address</th>
+                            <th class="bold">@messages("pdf.certificate.sao.email")</th>
                             <td>@certificate.saoEmail</td>
                         </tr>
                     </tbody>
                 </table>
 
                 <!-- DECLARATION -->
-                <h2 id="declaration">Declaration</h2>
+                <h2 id="declaration">@messages("pdf.certificate.declaration.subheading")</h2>
                 <table>
                     <tbody>
                         @certificate.submitterName match {
                             case Some(submitterName) => {
                                 <tr>
-                                    <th class="bold">Who is submitting the certificate?</th>
-                                    <td>A person authorised to submit on behalf of the SAO</td>
+                                    <th class="bold">@messages("pdf.certificate.declaration.whoIsSubmittingHeading")</th>
+                                    <td>@messages("pdf.certificate.declaration.whoIsSubmittingDescription")</td>
                                 </tr>
                                 <tr>
-                                    <th class="bold">Authorised name on the declaration</th>
+                                    <th class="bold">@messages("pdf.certificate.declaration.authorisedName")</th>
                                     <td>@submitterName</td>
                                 </tr>
                                 <tr>
-                                    <th class="bold">SAO name on the declaration</th>
+                                    <th class="bold">@messages("pdf.certificate.declaration.saoName")</th>
                                     <td>@certificate.saoDeclarationName</td>
                                 </tr>
                             }
                             case _ => {
                                 <tr>
-                                    <th class="bold">Who is submitting the certificate?</th>
-                                    <td>The SAO</td>
+                                    <th class="bold">@messages("pdf.certificate.declaration.whoIsSubmittingHeading")</th>
+                                    <td>@messages("pdf.certificate.declaration.theSao")</td>
                                 </tr>
                                 <tr>
-                                    <th class="bold">SAO name on the declaration</th>
+                                    <th class="bold">@messages("pdf.certificate.declaration.saoName")</th>
                                     <td>@certificate.saoDeclarationName</td>
                                 </tr>
                             }
@@ -143,16 +143,16 @@
 
                 <!-- ADDITIONAL INFORMATION -->
                 <tables-page>
-                    <h2 id="additional-information">Additional information about your certificate</h2>
-                    <p>@certificate.additionalInformation.getOrElse("Not provided")</p>
+                    <h2 id="additional-information">@messages("pdf.certificate.additionalInformation.subheading")</h2>
+                    <p>@certificate.additionalInformation.getOrElse(messages("pdf.certificate.additionalInformation.notProvided"))</p>
                 </tables-page>
 
                 <!-- QUALIFIED CERTIFICATES -->
                 @certificate.qualified match {
                   case Nil => {
                     <qualified-page>
-                      <h2 id="qualified-certificates">Companies with a qualified certificate</h2>
-                      <p>Not provided</p>
+                      <h2 id="qualified-certificates">@messages("pdf.certificate.qualifiedCertificates.subheading")</h2>
+                      <p>@messages("pdf.certificate.qualifiedCertificates.notProvided")</p>
                     </qualified-page>
                   }
                   case head :: tail => {
@@ -165,20 +165,20 @@
 
                 <!-- UNQUALIFIED CERTIFICATES -->
                 <unqualified-page>
-                    <h2 id="unqualified-certificates">Companies with an unqualified certificate</h2>
+                    <h2 id="unqualified-certificates">@messages("pdf.certificate.unqualifiedCertificates.subheading")</h2>
                     @if(certificate.unqualified.isEmpty) {
-                      <p>Not provided</p>
+                        <p>@messages("pdf.certificate.unqualifiedCertificates.notProvided")</p>
                     } else {
-                        <p>In accordance with Paragraph 2, Schedule 46 of the Finance Act 2009, I @certificate.saoName, the Senior Accounting Officer hereby certify that @certificate.unqualified.size @companyNoun(certificate.unqualified.size) had appropriate tax accounting arrangements throughout the year.</p>
+                        <p>@messages("pdf.certificate.unqualifiedCertificates.certificationFormat", certificate.saoName, certificate.unqualified.size, companyNoun(certificate.unqualified.size))</p>
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Company name</th>
-                                    <th>CRN</th>
-                                    <th>UTR</th>
-                                    <th>Type</th>
-                                    <th>Status</th>
-                                    <th>Financial year end</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.companyName")</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.crn")</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.utr")</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.type")</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.status")</th>
+                                    <th>@messages("pdf.certificate.unqualifiedCertificates.financialYearEnd")</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -204,41 +204,41 @@
 @qualifiedRow(row: Certificate.Row,  saoName: Option[(String, Int)]) = {
     <qualified-page>
         @saoName.map { case (sao, total) =>
-            <h2 id="qualified-certificates">Companies with a qualified certificate</h2>
-            <p>In accordance with paragraph 2, Schedule 46 of the Finance Act 2009, I @sao, the Senior Accounting Officer, hereby certify that @total @companyNoun(total) did not have appropriate tax accounting arrangements.</p>
+            <h2 id="qualified-certificates">@messages("pdf.certificate.qualifiedCertificates.subheading")</h2>
+            <p>@messages("pdf.certificate.qualifiedCertificates.certificationFormat", sao, total, companyNoun(total))</p>
         }
         <table>
             <tbody>
                 <tr>
-                    <th class="bold">Company name</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.companyName")</th>
                     <td>@row.companyName</td>
                 </tr>
                 <tr>
-                    <th class="bold">CRN</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.crn")</th>
                     <td>@row.crn</td>
                 </tr>
                 <tr>
-                    <th class="bold">UTR</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.utr")</th>
                     <td>@row.utr</td>
                 </tr>
                 <tr>
-                    <th class="bold">Type</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.type")</th>
                     <td>@row.companyType</td>
                 </tr>
                 <tr>
-                    <th class="bold">Status</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.status")</th>
                     <td>@row.status</td>
                 </tr>
                 <tr>
-                    <th class="bold">Financial year end</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.financialYearEnd")</th>
                     <td>@row.financialYearEndDate</td>
                 </tr>
                 <tr>
-                    <th class="bold">Tax regimes</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.taxRegimes")</th>
                     <td>@row.qualifiedRegimesAsText</td>
                 </tr>
                 <tr>
-                    <th class="bold">Explain why the certificate is qualified</th>
+                    <th class="bold">@messages("pdf.certificate.qualifiedCertificates.additionalInformation")</th>
                     <td>@row.additionalInformation.getOrElse("")</td>
                 </tr>
             </tbody>

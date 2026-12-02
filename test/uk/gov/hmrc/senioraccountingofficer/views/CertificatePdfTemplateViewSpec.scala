@@ -74,6 +74,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       doc.logo.eachAttr("alt").get(0) mustBe logoAltText
       doc.logo.eachAttr("alt").size mustBe 1
     }
+
     "check the 'bookmarks' section of the pdf view, when 'additional information', 'qualified' and 'unqualified' certificate attributes exist" in {
       doc.bookmarks.select("bookmark").size mustBe 7
       bookmarkNames
@@ -111,6 +112,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       doc.heading.size() mustBe 1
       doc.heading.text() mustBe certificateHeader
     }
+
     "display the 'submission' section of the pdf view, when there is a an 'authorised submitter'" in {
       doc.submissionSubheading.text() mustBe subheadings(0)
 
@@ -209,6 +211,32 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       expectedDeclarationData.size mustBe 3
     }
 
+    "display the 'declaration' section of the pdf view when there is no assistant" in {
+      val certificateData: Certificate =
+        PdfTestData.testCertificateData(
+          5,
+          None,
+          Option(AdditionalInformationGenerator.generate(totalBytes = 32767L, 1))
+        )
+
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData, messages).body)
+
+      doc.declarationSubheading.text() mustBe subheadings(3)
+      declarationHeadersNoAssistant
+        .zip(doc.declarationTableHeaders.eachText())
+        .foreach((expectedHeader, actualHeader) => actualHeader mustBe expectedHeader)
+      doc.declarationTableHeaders.size() mustBe 2
+
+      val expectedDeclarationData = List(
+        "The SAO",
+        certificateData.saoDeclarationName
+      )
+      expectedDeclarationData
+        .zip(doc.declarationTableData.eachText())
+        .foreach((expectedData, actualData) => actualData mustBe expectedData)
+      expectedDeclarationData.size mustBe 2
+    }
+
     "display the 'additional information' section of the pdf view when there is additional information" in {
       val additionalInformation = "1. First item\r\n2. Second item\n\nA new paragraph with <unsafe> text"
       val certificate           = certificateData.copy(additionalInformation = Some(additionalInformation))
@@ -221,6 +249,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       actualAddInfo.text() mustBe "1. First item 2. Second item A new paragraph with <unsafe> text"
       actualAddInfo.html() must include("&lt;unsafe&gt;")
     }
+
     "not display the 'additional information' section when additional information is not given" in {
       val certificate     = PdfTestData.testCertificateData(3, None, None)
       val doc: Document   = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
