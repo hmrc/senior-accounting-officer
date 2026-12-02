@@ -18,7 +18,7 @@
 @import scala.io.Source
 
 @this()
-@(notification: Notification)
+@(notification: Notification)(implicit messages: Messages)
 
 @styles() = @{
   Source.fromResource("pdf/stylesheets/notification.css").mkString("")
@@ -31,12 +31,15 @@
         <meta name="author" content="HMRC forms service"/>
         <meta name="subject" content="SAO notification submission record"/>
         <meta name="Creator" content="HMRC forms service"/>
-        <style>@styles()</style>
+        <style>
+            @styles()
+            @pageStyles()
+        </style>
     </head>
     <body>
         <div class="logo-container">
             <img class="logo" src="gov-uk-logo.png" alt="GOV.UK"/>
-            <div class="logo-text">Senior Accounting Officer notification and certificate</div>
+            <div class="logo-text">@messages("notification.pdf.logo.text")</div>
         </div>
         <bookmarks>
             <bookmark name="Submission" href="#submission"/>
@@ -47,100 +50,100 @@
         </bookmarks>
         <main>
             <div>
-                <h1>Notification submission record</h1>
-                <h2 id="submission">Submission</h2>
+                <h1>@messages("notification.pdf.heading")</h1>
+                <h2 id="submission">@messages("notification.pdf.submission.h2")</h2>
                 <table>
                     <tbody>
                         <tr>
-                            <th class="bold">Date of submission</th>
-                            <td>@notification.submissionDateTime UK time</td>
+                            <th class="bold">@messages("notification.pdf.dateOfSubmission")</th>
+                            <td>@messages("notification.pdf.date", notification.submissionDateTime.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"))</td>
                         </tr>
                         <tr>
-                            <th class="bold">Submission reference number</th>
+                            <th class="bold">@messages("notification.pdf.submissionReference")</th>
                             <td>@notification.submissionId</td>
                         </tr>
                     </tbody>
                 </table>
-                <h2 id="registration">Registration</h2>
+                <h2 id="registration">@messages("notification.pdf.registration.h2")</h2>
                 <table>
                     <tbody>
                         <tr>
-                            <th class="bold">Company name</th>
+                            <th class="bold">@messages("notification.pdf.companyName")</th>
                             <td>@notification.nominatedCompany.name</td>
                         </tr>
                         <tr>
-                            <th class="bold">CRN</th>
-                            <td>@notification.nominatedCompany.crn.getOrElse("Not provided")</td>
+                            <th class="bold">@messages("notification.pdf.crn")</th>
+                            <td>@notification.nominatedCompany.crn.getOrElse(messages("notification.pdf.notProvided"))</td>
                         </tr>
                         <tr>
-                            <th class="bold">UTR</th>
+                            <th class="bold">@messages("notification.pdf.utr")</th>
                             <td>@notification.nominatedCompany.utr</td>
                         </tr>
                         <tr>
-                            <th class="bold">Date of registration</th>
-                            <td>@notification.subscriptionCreationDateTime UK time</td>
+                            <th class="bold">@messages("notification.pdf.dateOfRegistration")</th>
+                            <td>@messages("notification.pdf.date", notification.subscriptionCreationDateTime.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"))</td>
                         </tr>
                         <tr>
-                            <th class="bold">Registration reference number</th>
+                            <th class="bold">@messages("notification.pdf.registrationReferenceNumber")</th>
                             <td>@notification.subscriptionId</td>
                         </tr>
                     </tbody>
                 </table>
-                <h2 id="senior-accounting-officer">Senior Accounting Officer (SAO)</h2>
+                <h2 id="senior-accounting-officer">@messages("notification.pdf.sao.h2")</h2>
                 <table>
                     @notification.saoHistory match {
                       case sao:: Nil => {
                           <tr>
-                              <th class="bold">SAO name</th>
+                              <th class="bold">@messages("notification.pdf.saoName")</th>
                               <td>@sao.name</td>
                           </tr>
                       }
                       case lastSao::tail => {
                           <tr>
-                              <th class="bold">SAO at the end of the financial year</th>
+                              <th class="bold">@messages("notification.pdf.saoEndOfFinancial")</th>
                               <td>@lastSao.name</td>
                           </tr>
                           <tr>
-                              <th class="bold">Start date</th>
-                              <td>@lastSao.startDate.fold("")(identity)</td>
+                              <th class="bold">@messages("notification.pdf.startDate")</th>
+                              <td>@lastSao.startDate.fold("")(_.format(dateFormatter))</td>
                           </tr>
                           @tail.toArray.zipWithIndex.map { case (sao, index) =>
                             <tr>
                                 @if(index == 0) {
-                                   <th class="bold">SAO before @lastSao.name</th>
+                                   <th class="bold">@messages("notification.pdf.saoBefore", lastSao.name)</th>
                                 } else {
-                                   <th class="bold">SAO before @tail(index - 1).name</th>
+                                   <th class="bold">@messages("notification.pdf.saoBefore", tail(index - 1).name)</th>
                                 }
                                 <td>@sao.name</td>
                             </tr>
                             <tr>
-                                <th class="bold">Start date</th>
-                                <td>@sao.startDate.fold("")(identity)</td>
+                                <th class="bold">@messages("notification.pdf.startDate")</th>
+                                <td>@sao.startDate.fold("")(_.format(dateFormatter))</td>
                             </tr>
                             <tr>
-                                <th class="bold">End date</th>
-                                <td>@sao.endDate.fold("")(identity)</td>
+                                <th class="bold">@messages("notification.pdf.endDate")</th>
+                                <td>@sao.endDate.fold("")(_.format(dateFormatter))</td>
                             </tr>
                           }
                       }
                     }
                 </table>
                 <tables-page>
-                    <h2 id="additional-information">Additional information about your notification</h2>
-                    <p>@notification.additionalInformation.getOrElse("Not provided")</p>
+                    <h2 id="additional-information">@messages("notification.pdf.additionalInformation.h2")</h2>
+                    <p>@notification.additionalInformation.getOrElse(messages("notification.pdf.notProvided"))</p>
                 </tables-page>
                 <tables-page>
-                    <h2 id="companies-list">Companies in your notification</h2>
-                    <p>This list is from your submission template. It shows @notification.companies.size @companyNoun(notification.companies.size) @notification.saoHistory.head.name was responsible for in the financial year.</p>
+                    <h2 id="companies-list">@messages("notification.pdf.companiesList.h2")</h2>
+                    <p>@messages("notification.pdf.companiesList.paragraph", notification.companies.size, notification.saoHistory.head.name, companyNoun(notification.companies.size))</p>
                     <table>
                         <thead>
                             <tr>
-                                <th>Company name</th>
-                                <th>CRN</th>
-                                <th>UTR</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Financial year end</th>
+                                <th>@messages("notification.pdf.companiesList.companyName")</th>
+                                <th>@messages("notification.pdf.companiesList.crn")</th>
+                                <th>@messages("notification.pdf.companiesList.utr")</th>
+                                <th>@messages("notification.pdf.companiesList.type")</th>
+                                <th>@messages("notification.pdf.companiesList.status")</th>
+                                <th>@messages("notification.pdf.companiesList.financialYearEnd")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -151,7 +154,7 @@
                                     <td>@company.utr</td>
                                     <td>@company.companyType</td>
                                     <td>@company.status</td>
-                                    <td>@company.financialYearEndDate</td>
+                                    <td>@company.financialYearEndDate.format(dateFormatter)</td>
                                 </tr>
                             }
                         </tbody>
@@ -161,3 +164,31 @@
         </main>
     </body>
 </html>
+    
+@companyNoun(count: Int) = {
+    @if(count == 1) {
+        @messages("notification.pdf.companiesList.company")
+    } else {
+        @messages("notification.pdf.companiesList.plural")
+    }
+}
+
+@pageStyles() = {
+    @@page {
+        size: A4 portrait;
+        margin-top: 2cm; /* Ensure enough space for the header */
+        -fs-max-overflow-pages: 10; /* 0 by default */
+        -fs-overflow-pages-direction: ltr; /* Also available is rtl */
+
+        @@top-left {
+        content: element(header)
+        }
+
+        @@top-right {
+        /* Note the use of the -fs-if-cut-off function below. */
+        content: "@messages("notification.pdf.page") " counter(page) -fs-if-cut-off(" @messages("notification.pdf.page.continued") ") " @messages("notification.pdf.page.of") " counter(pages);
+        font-family: Helvetica, sans-serif;
+        font-size: 16px;
+        }
+    }
+}

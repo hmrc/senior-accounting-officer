@@ -1,1 +1,38 @@
+notification.pdf.logo.text = Hysbysiad a thystysgrif Uwch-swyddog Cyfrifyddu
 
+notification.pdf.page = Tudalen
+notification.pdf.page.of = o
+notification.pdf.page.continued = continued
+notification.pdf.heading = Cofnod o gyflwyno hysbysiad
+notification.pdf.submission.h2 = Cyflwyno
+notification.pdf.dateOfSubmission = Dyddiad cyflwyno
+notification.pdf.submissionReference = Cyfeirnod cyflwyno
+notification.pdf.date = {0} amser yn y DU
+
+notification.pdf.registration.h2 = Cofrestriad
+notification.pdf.companyName = Enw’r cwmni
+notification.pdf.crn = CRN
+notification.pdf.utr = UTR
+notification.pdf.dateOfRegistration = Dyddiad cofrestru
+notification.pdf.registrationReferenceNumber = Cyfeirnod cofrestru
+
+notification.pdf.sao.h2 = Uwch-swyddog Cyfrifyddu (SAO)
+notification.pdf.saoName = enw SAO
+notification.pdf.saoEndOfFinancial = SAO ar ddiwedd y flwyddyn ariannol
+notification.pdf.startDate = Dyddiad dechrau
+notification.pdf.saoBefore = SAO cyn {0}
+notification.pdf.endDate = Dyddiad dod i ben
+
+notification.pdf.additionalInformation.h2 = Gwybodaeth ychwanegol am eich hysbysiad
+notification.pdf.notProvided = Heb roi un
+
+notification.pdf.companiesList.h2 = Cwmnïau yn eich hysbysiad
+notification.pdf.companiesList.paragraph = Mae’r rhestr hon yn dod o’ch templed cyflwyno. Mae’n dangos bod {1} yn gyfrifol am {0} o gwmnïau yn y flwyddyn ariannol.
+notification.pdf.companiesList.company =
+notification.pdf.companiesList.plural =
+notification.pdf.companiesList.companyName = Enw’r cwmni
+notification.pdf.companiesList.crn = CRN
+notification.pdf.companiesList.utr = UTR
+notification.pdf.companiesList.type = Math
+notification.pdf.companiesList.status = Status
+notification.pdf.companiesList.financialYearEnd = Dyddiad dod i ben y flwyddyn ariannol
