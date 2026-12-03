@@ -1,3 +1,7 @@
+pdf.certificate.pageCounter.page = Page
+pdf.certificate.pageCounter.of = of
+pdf.certificate.pageCounter.continued = continued
+
 pdf.certificate.title = Senior Accounting Officer Certificate submission record
 
 pdf.certificate.metadata.author = HMRC forms service

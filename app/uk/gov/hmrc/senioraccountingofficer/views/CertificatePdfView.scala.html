@@ -24,6 +24,27 @@
     Source.fromResource("pdf/stylesheets/certificate.css").mkString("")
 }
 
+@pageStyles() = {
+/* https://github.com/openhtmltopdf/openhtmltopdf/wiki/Cut-off-page-support */
+@@page {
+    size: A4 portrait;
+    margin-top: 2cm; /* Ensure enough space for the header */
+    -fs-max-overflow-pages: 10; /* 0 by default */
+    -fs-overflow-pages-direction: ltr; /* Also available is rtl */
+
+    @@top-left {
+        content: element(header)
+    }
+
+    @@top-right {
+        /* Note the use of the -fs-if-cut-off function below. */
+        content: "@messages("pdf.certificate.pageCounter.page") " counter(page) -fs-if-cut-off(" (@messages("pdf.certificate.pageCounter.continued"))") " @messages("pdf.certificate.pageCounter.of") " counter(pages);
+        font-family: Helvetica, sans-serif;
+        font-size: 16px;
+    }
+}
+}
+
 <!DOCTYPE html>
 <html lang="en" class="govuk-template govuk-template--rebranded">
     <head>
@@ -31,7 +52,10 @@
         <meta name="author" content="@messages("pdf.certificate.metadata.author")"/>
         <meta name="subject" content="@messages("pdf.certificate.metadata.subject")"/>
         <meta name="creator" content="@messages("pdf.certificate.metadata.creator")"/>
-        <style>@styles()</style>
+        <style>
+         @styles()
+         @pageStyles()
+        </style>
     </head>
     <body>
         <div class="logo-container">
