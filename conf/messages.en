@@ -1,0 +1,65 @@
+pdf.certificate.title = Senior Accounting Officer Certificate submission record
+
+pdf.certificate.metadata.author = HMRC forms service
+pdf.certificate.metadata.subject = SAO notification submission record
+pdf.certificate.metadata.creator = HMRC forms service
+
+pdf.certificate.logoText = Senior Accounting Officer notification and certificate
+
+pdf.certificate.bookmark.submission = Submission
+pdf.certificate.bookmark.registration = Registration
+pdf.certificate.bookmark.seniorAccountingOfficer = Senior Accounting Officer (SAO)
+pdf.certificate.bookmark.declaration = Declaration
+pdf.certificate.bookmark.additionalInformation = Additional information about your certificate
+pdf.certificate.bookmark.qualifiedCertificates = Companies with a qualified certificate
+pdf.certificate.bookmark.unqualifiedCertificates = Companies with an unqualified certificate
+
+pdf.certificate.heading = Certificate submission record
+
+pdf.certificate.submission.subheading = Submission
+pdf.certificate.submission.dateOfSubmission = Date of submission
+pdf.certificate.submission.dateOfSubmissionFormat = {0} UK time
+pdf.certificate.submission.reference = Submission reference number
+
+pdf.certificate.registration.subheading = Registration
+pdf.certificate.registration.companyName = Company name
+pdf.certificate.registration.crn = CRN
+pdf.certificate.registration.utr = UTR
+pdf.certificate.registration.date = Date of registration
+pdf.certificate.registration.referenceNumber = Registration reference number
+
+pdf.certificate.sao.subheading = Senior Accounting Officer (SAO)
+pdf.certificate.sao.name = SAO name
+pdf.certificate.sao.email = SAO email address
+
+pdf.certificate.declaration.subheading = Declaration
+pdf.certificate.declaration.whoIsSubmittingHeading = Who is submitting the certificate?
+pdf.certificate.declaration.whoIsSubmittingDescription = A person authorised to submit on behalf of the SAO
+pdf.certificate.declaration.authorisedName = Authorised name on the declaration
+pdf.certificate.declaration.saoName = SAO name on the declaration
+pdf.certificate.declaration.theSao = The SAO
+
+pdf.certificate.additionalInformation.subheading = Additional information about your certificate
+pdf.certificate.additionalInformation.notProvided = Not provided
+
+pdf.certificate.qualifiedCertificates.subheading = Companies with a qualified certificate
+pdf.certificate.qualifiedCertificates.notProvided = Not provided
+pdf.certificate.qualifiedCertificates.certificationFormat = In accordance with paragraph 2, Schedule 46 of the Finance Act 2009, I {0}, the Senior Accounting Officer, hereby certify that {1} {2} did not have appropriate tax accounting arrangements.
+pdf.certificate.qualifiedCertificates.companyName = Company name
+pdf.certificate.qualifiedCertificates.crn = CRN
+pdf.certificate.qualifiedCertificates.utr = UTR
+pdf.certificate.qualifiedCertificates.type = Type
+pdf.certificate.qualifiedCertificates.status = Status
+pdf.certificate.qualifiedCertificates.financialYearEnd = Financial year end
+pdf.certificate.qualifiedCertificates.taxRegimes = Tax regimes
+pdf.certificate.qualifiedCertificates.additionalInformation = Explain why the certificate is qualified
+
+pdf.certificate.unqualifiedCertificates.subheading = Companies with an unqualified certificate
+pdf.certificate.unqualifiedCertificates.notProvided = Not provided
+pdf.certificate.unqualifiedCertificates.certificationFormat = In accordance with Paragraph 2, Schedule 46 of the Finance Act 2009, I {0}, the Senior Accounting Officer hereby certify that {1} {2} had appropriate tax accounting arrangements throughout the year.
+pdf.certificate.unqualifiedCertificates.companyName = Company name
+pdf.certificate.unqualifiedCertificates.crn = CRN
+pdf.certificate.unqualifiedCertificates.utr = UTR
+pdf.certificate.unqualifiedCertificates.type = Type
+pdf.certificate.unqualifiedCertificates.status = Status
+pdf.certificate.unqualifiedCertificates.financialYearEnd = Financial year end

@@ -27,6 +27,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.i18n.MessagesApi
 import play.twirl.api.Html
 import uk.gov.hmrc.senioraccountingofficer.PdfTestData
 import uk.gov.hmrc.senioraccountingofficer.models.dps.{GetSubscriptionDpsResponse, NominatedCompany}
@@ -50,9 +51,10 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
   val mockNotificationPdfTemplate: NotificationPdfView = mock[NotificationPdfView]
   val mockCertificatePdfTemplate: CertificatePdfView   = mock[CertificatePdfView]
   val mockPdfRendererBuilder: PdfRendererBuilder       = mock[PdfRendererBuilder]
+  val mockMessagesApi: MessagesApi                     = mock[MessagesApi]
 
   val service: PdfService =
-    PdfService(mockOpenHtmlToPdfService, mockNotificationPdfTemplate, mockCertificatePdfTemplate)
+    PdfService(mockOpenHtmlToPdfService, mockNotificationPdfTemplate, mockCertificatePdfTemplate, mockMessagesApi)
 
   "PdfService" must {
     "return Source object after Notification Pdf generation" in {
@@ -72,7 +74,7 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
       val certificate = PdfTestData.testCertificateData(3, None, None)
       val txt         = "certificate"
       val html        = s"<p>$txt</p>"
-      when(mockCertificatePdfTemplate.apply(any())).thenReturn(Html(html))
+      when(mockCertificatePdfTemplate.apply(any(), any())).thenReturn(Html(html))
       when(mockCertificatePdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 

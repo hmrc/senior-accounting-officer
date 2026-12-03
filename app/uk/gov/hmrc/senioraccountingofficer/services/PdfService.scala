@@ -21,6 +21,8 @@ import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.scaladsl.{Source, StreamConverters}
 import org.apache.pekko.util.ByteString
 import play.api.Logger
+import play.api.i18n.Lang
+import play.api.i18n.MessagesApi
 import uk.gov.hmrc.senioraccountingofficer.models.dps.NominatedCompany
 import uk.gov.hmrc.senioraccountingofficer.models.requests.{CompanyStatus, CompanyType}
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
@@ -38,7 +40,8 @@ import javax.inject.Inject
 class PdfService @Inject() (
     openHtmlToPdfService: OpenHtmlToPdfService,
     notificationPdfTemplate: NotificationPdfView,
-    certificatePdfTemplate: CertificatePdfView
+    certificatePdfTemplate: CertificatePdfView,
+    messagesApi: MessagesApi
 )(implicit val ec: ExecutionContext, actorSystem: ActorSystem) {
 
   def generateNotificationPdf(notification: Notification): Source[ByteString, ?] = {
@@ -49,7 +52,8 @@ class PdfService @Inject() (
   def generateCertificatePdf(
       certificate: Certificate
   ): Source[ByteString, ?] = {
-    val html = certificatePdfTemplate(certificate).toString
+    val messages = messagesApi.preferred(Seq(Lang("en")))
+    val html     = certificatePdfTemplate(certificate, messages).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
 
