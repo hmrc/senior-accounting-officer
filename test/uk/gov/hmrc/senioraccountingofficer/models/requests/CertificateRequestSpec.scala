@@ -205,7 +205,7 @@ class CertificateRequestSpec extends AnyWordSpec with Matchers {
 
         result.subscriptionCreationDateTime mustBe "1 June 2025 9:05am"
         result.submissionDateTime mustBe "2 June 2025 2:42pm"
-        result.companies.head.financialYearEndDate mustBe "31 December 2020"
+        result.companies.head.financialYearEndDate mustBe LocalDate.of(2020, 12, 31)
       }
     }
   }

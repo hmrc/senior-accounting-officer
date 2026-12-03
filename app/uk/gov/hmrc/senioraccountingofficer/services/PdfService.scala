@@ -30,9 +30,10 @@ import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, Notif
 
 import scala.collection.mutable.ListBuffer
 import scala.concurrent.{ExecutionContext, Future, blocking}
+
 import java.io.{PipedInputStream, PipedOutputStream}
-import java.time.{LocalDate, LocalDateTime}
 import java.time.format.DateTimeFormatter
+import java.time.{LocalDate, LocalDateTime}
 import java.util.Locale
 import javax.inject.Inject
 
@@ -45,7 +46,7 @@ class PdfService @Inject() (
 
   def generateNotificationPdf(notification: Notification, isWelsh: Boolean): Source[ByteString, ?] = {
     given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
-    
+
     val html = notificationPdfTemplate(notification).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
@@ -71,8 +72,10 @@ object PdfService {
 
   val certDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", Locale.ENGLISH)
 
-  def dateFormatter(using messages: Messages): DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", messages.lang.locale)
-  def dateTimeFormatter(using messages: Messages): DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", messages.lang.locale)
+  def dateFormatter(using messages: Messages): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy", messages.lang.locale)
+  def dateTimeFormatter(using messages: Messages): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", messages.lang.locale)
 
   def companyNoun(count: Int): String = if count == 1 then "company" else "companies"
 
@@ -92,14 +95,14 @@ object PdfService {
 
   object Certificate {
     final case class Row(
-                          companyName: String,
-                          utr: String,
-                          crn: String,
-                          companyType: CompanyType,
-                          status: CompanyStatus,
-                          financialYearEndDate: LocalDate,
-                          qualifiedRegimes: TaxRegimes = TaxRegimes(),
-                          additionalInformation: Option[String] = None
+        companyName: String,
+        utr: String,
+        crn: String,
+        companyType: CompanyType,
+        status: CompanyStatus,
+        financialYearEndDate: LocalDate,
+        qualifiedRegimes: TaxRegimes = TaxRegimes(),
+        additionalInformation: Option[String] = None
     )
 
     object Row {
@@ -146,14 +149,14 @@ object PdfService {
   final case class SaoTenure(name: String, startDate: Option[LocalDate] = None, endDate: Option[LocalDate] = None)
 
   final case class Notification(
-                                 subscriptionId: String,
-                                 subscriptionCreationDateTime: LocalDateTime,
-                                 nominatedCompany: NominatedCompany,
-                                 submissionDateTime: LocalDateTime,
-                                 submissionId: String,
-                                 saoHistory: Seq[SaoTenure],
-                                 companies: Seq[Notification.Row],
-                                 additionalInformation: Option[String] = None
+      subscriptionId: String,
+      subscriptionCreationDateTime: LocalDateTime,
+      nominatedCompany: NominatedCompany,
+      submissionDateTime: LocalDateTime,
+      submissionId: String,
+      saoHistory: Seq[SaoTenure],
+      companies: Seq[Notification.Row],
+      additionalInformation: Option[String] = None
   )
 
   object Notification {

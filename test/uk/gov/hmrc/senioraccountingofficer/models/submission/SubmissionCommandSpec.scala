@@ -25,7 +25,7 @@ import uk.gov.hmrc.senioraccountingofficer.services.submission.SubmissionTestDat
 class SubmissionCommandSpec extends AnyWordSpec with Matchers {
   "JSON compatibility" must {
     "read work items written before replay history and failure timestamps existed" in {
-      val original = SubmissionCommand.start(data())
+      val original = SubmissionCommand.start(data(isWelsh = true))
       val legacy   =
         Json.toJsObject(original) - "replayRunId" - "replayRuns" - "lastPermanentFailureAt"
       legacy.as[SubmissionCommand] mustBe original
@@ -34,33 +34,33 @@ class SubmissionCommandSpec extends AnyWordSpec with Matchers {
 
   "next" must {
     "return the same command key for the same submission and step" in {
-      val root = SubmissionCommand.start(data())
+      val root = SubmissionCommand.start(data(isWelsh = true))
 
       root.next(RetrieveCustomer).commandKey mustBe root.next(RetrieveCustomer).commandKey
     }
 
     "return different command keys for different steps" in {
-      val root = SubmissionCommand.start(data())
+      val root = SubmissionCommand.start(data(isWelsh = true))
 
       root.next(RetrieveCustomer).commandKey must not be root.next(SubmitDps).commandKey
     }
 
     "return different command keys for different submissions" in {
-      val first  = SubmissionCommand.start(data())
-      val second = SubmissionCommand.start(data())
+      val first  = SubmissionCommand.start(data(isWelsh = true))
+      val second = SubmissionCommand.start(data(isWelsh = true))
 
       first.next(RetrieveCustomer).commandKey must not be second.next(RetrieveCustomer).commandKey
     }
 
     "return the same email command key for the same recipient and template" in {
-      val root      = SubmissionCommand.start(data())
+      val root      = SubmissionCommand.start(data(isWelsh = true))
       val recipient = SubmissionEmail("Recipient", "recipient@example.com", "notification")
 
       root.next(SendEmail, Some(recipient)).commandKey mustBe root.next(SendEmail, Some(recipient)).commandKey
     }
 
     "return different email command keys for different recipients" in {
-      val root             = SubmissionCommand.start(data())
+      val root             = SubmissionCommand.start(data(isWelsh = true))
       val recipient        = SubmissionEmail("Recipient", "recipient@example.com", "notification")
       val anotherRecipient = recipient.copy(address = "another@example.com")
 
@@ -70,7 +70,7 @@ class SubmissionCommandSpec extends AnyWordSpec with Matchers {
     }
 
     "return different email command keys for different templates" in {
-      val root            = SubmissionCommand.start(data())
+      val root            = SubmissionCommand.start(data(isWelsh = true))
       val recipient       = SubmissionEmail("Recipient", "recipient@example.com", "notification")
       val anotherTemplate = recipient.copy(template = "sao")
 
@@ -80,8 +80,8 @@ class SubmissionCommandSpec extends AnyWordSpec with Matchers {
     }
 
     "return different email command keys for the same recipient in different submissions" in {
-      val first     = SubmissionCommand.start(data())
-      val second    = SubmissionCommand.start(data())
+      val first     = SubmissionCommand.start(data(isWelsh = true))
+      val second    = SubmissionCommand.start(data(isWelsh = true))
       val recipient = SubmissionEmail("Recipient", "recipient@example.com", "notification")
 
       first.next(SendEmail, Some(recipient)).commandKey must not be second.next(SendEmail, Some(recipient)).commandKey

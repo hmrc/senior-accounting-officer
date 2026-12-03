@@ -22,30 +22,38 @@ import org.apache.pekko.stream.scaladsl.Source
 import org.apache.pekko.util.ByteString
 import org.mockito.ArgumentMatchers
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{times, verify, when}
+import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.i18n.MessagesApi
+import play.api.i18n.{Messages, MessagesApi}
 import play.twirl.api.Html
 import uk.gov.hmrc.senioraccountingofficer.PdfTestData
 import uk.gov.hmrc.senioraccountingofficer.models.dps.{GetSubscriptionDpsResponse, NominatedCompany}
 import uk.gov.hmrc.senioraccountingofficer.utils.OpenHtmlToPdfService
 import uk.gov.hmrc.senioraccountingofficer.utils.TestDataGenerator.generateUtr
-import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, NotificationPdfView, NotificationPdfViewWelsh}
-import org.mockito.Mockito.*
+import uk.gov.hmrc.senioraccountingofficer.views.html.{CertificatePdfView, NotificationPdfView}
+
 import scala.concurrent.ExecutionContext
+
 import java.time.LocalDateTime
 
-class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with GuiceOneAppPerSuite with BeforeAndAfterEach {
+class PdfServiceSpec
+    extends AnyWordSpec
+    with Matchers
+    with MockitoSugar
+    with GuiceOneAppPerSuite
+    with BeforeAndAfterEach {
 
   override def fakeApplication(): play.api.Application =
     play.api.inject.guice.GuiceApplicationBuilder().configure("work-items.enabled" -> false).build()
 
   given ExecutionContext = ExecutionContext.global
   given ActorSystem      = ActorSystem()
+  given Messages         = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
 
   val mockOpenHtmlToPdfService: OpenHtmlToPdfService   = mock[OpenHtmlToPdfService]
   val mockNotificationPdfTemplate: NotificationPdfView = mock[NotificationPdfView]
@@ -66,7 +74,7 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
       val notification = PdfTestData.testNotificationData(3, None)
       val txt          = "notification"
       val html         = s"<p>$txt</p>"
-      when(mockNotificationPdfTemplate.apply(any())).thenReturn(Html(html))
+      when(mockNotificationPdfTemplate.apply(any())(any())).thenReturn(Html(html))
       when(mockNotificationPdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 
@@ -77,10 +85,10 @@ class PdfServiceSpec extends AnyWordSpec with Matchers with MockitoSugar with Gu
 
     "return Source object after Notification Pdf generation - Welsh" in {
       val notification = PdfTestData.testNotificationData(3, None)
-      val txt = "notification"
-      val html = s"<p>$txt</p>"
-      when(mockNotificationPdfTemplateWelsh.apply(any())).thenReturn(Html(html))
-      when(mockNotificationPdfTemplateWelsh.toString).thenReturn(txt)
+      val txt          = "notification"
+      val html         = s"<p>$txt</p>"
+      when(mockNotificationPdfTemplate.apply(any())(any())).thenReturn(Html(html))
+      when(mockNotificationPdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 
       val res = service.generateNotificationPdf(notification, isWelsh = true)

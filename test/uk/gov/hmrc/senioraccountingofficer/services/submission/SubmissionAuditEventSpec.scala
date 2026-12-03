@@ -40,7 +40,7 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
     )
 
   "notification audit preserves its CIP detail and request tags" in {
-    val submission = data().copy(auditTags = capturedTags, auditGeneratedAt = Some(at))
+    val submission = data(isWelsh = true).copy(auditTags = capturedTags, auditGeneratedAt = Some(at))
     val event      = SubmissionAuditEvent(
       data = submission,
       now = at.plusSeconds(60)
@@ -61,7 +61,7 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
   }
 
   "certificate audit includes every qualification flag and omits missing optional values" in {
-    val event = SubmissionAuditEvent(data = data(SubmissionKind.Certificate), now = at)
+    val event = SubmissionAuditEvent(data = data(SubmissionKind.Certificate, isWelsh = true), now = at)
     event.auditType mustBe "CertificateSubmitted"
     val detail = event.detail.as[JsObject]
     detail.value("seniorAccountingOfficerName") mustBe Json.toJson("Jane Smith")
@@ -81,7 +81,7 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
       isVatQualified = true,
       qualificationStatement = Some(FreeText("Private qualification detail"))
     )
-    val submission = data(SubmissionKind.Certificate).copy(
+    val submission = data(SubmissionKind.Certificate, isWelsh = true).copy(
       certificate = Some(certificate.copy(companies = CertificateCompanies(List(company))))
     )
     val detail         = SubmissionAuditEvent(data = submission, now = at).detail.as[JsObject]
@@ -92,7 +92,7 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
 
   "older queued submissions remain readable without audit fields" in {
     for kind <- Seq(SubmissionKind.Notification, SubmissionKind.Certificate) do {
-      val original = data(kind)
+      val original = data(kind, isWelsh = true)
       val legacy   = Json.toJson(original).as[JsObject] - "auditTags" - "auditGeneratedAt"
       val restored = legacy.as[SubmissionData]
       restored.auditTags mustBe original.auditTags
@@ -101,12 +101,12 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
   }
 
   "new queued submissions preserve their request tags" in {
-    val submission = data().copy(auditTags = capturedTags)
+    val submission = data(isWelsh = true).copy(auditTags = capturedTags)
     Json.toJson(submission).as[SubmissionData].auditTags mustBe capturedTags
   }
 
   "legacy and queued events use the same notification and certificate detail" in {
-    val notificationData   = data()
+    val notificationData   = data(isWelsh = true)
     val directNotification = SubmissionAuditEvent.notification(
       subscriptionId = notificationData.subscriptionId,
       request = notificationData.notification.value,
@@ -117,7 +117,7 @@ class SubmissionAuditEventSpec extends AnyFreeSpec with Matchers with OptionValu
     )
     directNotification.detail mustBe SubmissionAuditEvent(data = notificationData, now = at).detail
 
-    val certificateData   = data(SubmissionKind.Certificate)
+    val certificateData   = data(SubmissionKind.Certificate, isWelsh = true)
     val directCertificate = SubmissionAuditEvent.certificate(
       subscriptionId = certificateData.subscriptionId,
       request = certificateData.certificate.value,

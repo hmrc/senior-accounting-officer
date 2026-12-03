@@ -20,5 +20,7 @@ import org.apache.pekko.NotUsed
 import org.apache.pekko.stream.scaladsl.Source
 import org.apache.pekko.util.ByteString
 
-case class SubmissionTemplatePDFs(englishPDF: Source[ByteString, NotUsed],
-                                  welshPDF: Option[Source[ByteString, NotUsed]])
+case class SubmissionTemplatePDFs(
+    englishPDF: Source[ByteString, NotUsed],
+    welshPDF: Option[Source[ByteString, NotUsed]]
+)
