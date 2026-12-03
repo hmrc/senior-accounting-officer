@@ -37,10 +37,7 @@ class NotificationController @Inject() (
     with I18nSupport {
   def postNotificationWithFaultTolerance: Action[String] =
     (identify andThen ensureCorrelationId).async(parse.tolerantText) { implicit request =>
-      val isWelsh = request.lang.code match {
-        case "cy" => true
-        case _    => false
-      }
+      val isWelsh = request.lang.code == "cy"
 
       ValidateRequest.as[NotificationRequest] { payload =>
         submissions

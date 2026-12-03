@@ -71,10 +71,7 @@ class PDFController @Inject() (
   def pdfStatusNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val isWelsh = req.lang.code match {
-          case "cy" => true
-          case _    => false
-        }
+        val isWelsh = req.lang.code == "cy"
 
         val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh = isWelsh)
         result.map {
@@ -86,10 +83,7 @@ class PDFController @Inject() (
   def getPDFNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val isWelsh = req.lang.code match {
-          case "cy" => true
-          case _    => false
-        }
+        val isWelsh = req.lang.code == "cy"
 
         objectStore
           .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification, isWelsh)
