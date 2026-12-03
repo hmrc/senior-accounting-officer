@@ -193,7 +193,7 @@
                     @if(certificate.unqualified.isEmpty) {
                         <p>@messages("pdf.certificate.unqualifiedCertificates.notProvided")</p>
                     } else {
-                        <p>@messages("pdf.certificate.unqualifiedCertificates.certificationFormat", certificate.saoName, certificate.unqualified.size, companyNoun(certificate.unqualified.size))</p>
+                        <p>@messages("pdf.certificate.unqualifiedCertificates.certificationFormat", certificate.saoName, certificate.unqualified.size, if certificate.unqualified.size == 1 then messages("pdf.certificate.unqualifiedCertificates.companySingular") else messages("pdf.certificate.unqualifiedCertificates.companyPlural"))</p>
                         <table>
                             <thead>
                                 <tr>
@@ -229,7 +229,7 @@
     <qualified-page>
         @saoName.map { case (sao, total) =>
             <h2 id="qualified-certificates">@messages("pdf.certificate.qualifiedCertificates.subheading")</h2>
-            <p>@messages("pdf.certificate.qualifiedCertificates.certificationFormat", sao, total, companyNoun(total))</p>
+            <p>@messages("pdf.certificate.qualifiedCertificates.certificationFormat", sao, total, if total == 1 then messages("pdf.certificate.qualifiedCertificates.companySingular") else messages("pdf.certificate.qualifiedCertificates.companyPlural"))</p>
         }
         <table>
             <tbody>
