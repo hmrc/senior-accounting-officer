@@ -24,6 +24,7 @@ import uk.gov.hmrc.senioraccountingofficer.models.submission.{AuditTags, Submiss
 import uk.gov.hmrc.senioraccountingofficer.services.submission.SubmissionService
 
 import scala.concurrent.ExecutionContext
+
 import javax.inject.{Inject, Provider}
 
 class NotificationController @Inject() (
@@ -40,7 +41,7 @@ class NotificationController @Inject() (
         case "cy" => true
         case _    => false
       }
-      
+
       ValidateRequest.as[NotificationRequest] { payload =>
         submissions
           .get()

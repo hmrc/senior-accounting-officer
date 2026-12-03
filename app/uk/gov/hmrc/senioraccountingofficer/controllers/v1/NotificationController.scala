@@ -31,6 +31,7 @@ import uk.gov.hmrc.senioraccountingofficer.services.v1.NotificationService
 import uk.gov.hmrc.senioraccountingofficer.services.v1.NotificationService.PostNotificationResponse.*
 
 import scala.concurrent.ExecutionContext
+
 import javax.inject.Inject
 
 class NotificationController @Inject() (

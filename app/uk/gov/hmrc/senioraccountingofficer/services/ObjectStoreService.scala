@@ -34,17 +34,22 @@ import javax.inject.Inject
 
 class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(using ec: ExecutionContext)
     extends Logging {
-  def isNotificationPdfAvailable(saoSubscriptionId: String, notificationReference: String)(using
+  def isNotificationPdfAvailable(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    isPdfAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification)
+    isPdfAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = isWelsh)
 
-  def isCertificatePdfAvailable(saoSubscriptionId: String, certificateReference: String)(using
+  def isCertificatePdfAvailable(saoSubscriptionId: String, certificateReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    isPdfAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate)
+    isPdfAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = isWelsh)
 
-  def downloadSubmissionPdf(saoSubscriptionId: String, reference: String, documentType: SubmissionDocumentType, isWelsh: Boolean)(using
+  def downloadSubmissionPdf(
+      saoSubscriptionId: String,
+      reference: String,
+      documentType: SubmissionDocumentType,
+      isWelsh: Boolean
+  )(using
       hc: HeaderCarrier
   ): Future[Option[ObjectStoreObject[Source[ByteString, NotUsed]]]] =
     if !isWellFormedReference(reference) then {
@@ -62,7 +67,12 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
         }
     }
 
-  private def isPdfAvailable(saoSubscriptionId: String, reference: String, documentType: SubmissionDocumentType)(using
+  private def isPdfAvailable(
+      saoSubscriptionId: String,
+      reference: String,
+      documentType: SubmissionDocumentType,
+      isWelsh: Boolean
+  )(using
       hc: HeaderCarrier
   ): Future[Boolean] = {
     if !isWellFormedReference(reference) then {
@@ -74,10 +84,17 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
           path = submissionDirectory(saoSubscriptionId),
           owner = objectStoreOwner
         )
-        .map {
-          _.objectSummaries.exists { case ObjectSummary(Path.File(_, fileName), _, _) =>
-            fileName == documentType.pdfFileName(reference, isWelsh = false)
-          }
+        .map { response =>
+          val actualFiles =
+            response.objectSummaries.collect { case ObjectSummary(Path.File(_, fileName), _, _) =>
+              fileName
+            }.toSet
+
+          val expectedFiles =
+            Set(documentType.pdfFileName(reference, isWelsh = false)) ++
+              Option.when(isWelsh)(documentType.pdfFileName(reference, isWelsh = true))
+
+          expectedFiles.subsetOf(actualFiles)
         }
         .recoverWith { case NonFatal(e) =>
           logger.warn("[OBJECT_STORE][ListObjects]", e)
@@ -118,7 +135,7 @@ enum SubmissionDocumentType(val documentName: String) {
   case Certificate  extends SubmissionDocumentType("Certificate")
 
   def pdfFileName(reference: String, isWelsh: Boolean): String = {
-    val welshSuffix = if(isWelsh) "_cy" else ""
+    val welshSuffix = if isWelsh then "_cy" else ""
     s"${reference}_SAO_$documentName$welshSuffix.pdf"
   }
 }

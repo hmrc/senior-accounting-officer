@@ -70,6 +70,7 @@ notification.pdf.page = Page
 notification.pdf.page.of = of
 notification.pdf.page.continued = continued
 notification.pdf.heading = Notification submission record
+notification.pdf.title = Notification submission record
 notification.pdf.submission.h2 = Submission
 notification.pdf.dateOfSubmission = Date of submission
 notification.pdf.submissionReference = Submission reference number

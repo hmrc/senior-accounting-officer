@@ -4,6 +4,7 @@ notification.pdf.page = Tudalen
 notification.pdf.page.of = o
 notification.pdf.page.continued = continued
 notification.pdf.heading = Cofnod o gyflwyno hysbysiad
+notification.pdf.title = Cofnod o gyflwyno hysbysiad
 notification.pdf.submission.h2 = Cyflwyno
 notification.pdf.dateOfSubmission = Dyddiad cyflwyno
 notification.pdf.submissionReference = Cyfeirnod cyflwyno
