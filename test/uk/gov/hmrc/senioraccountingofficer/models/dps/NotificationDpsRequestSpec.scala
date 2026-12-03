@@ -55,8 +55,7 @@ class NotificationDpsRequestSpec extends AnyWordSpec with Matchers {
             )
           )
         ),
-        remarks = None,
-        isWelsh = true
+        remarks = None
       )
 
       val result = NotificationDpsRequest.toPdfNotification(
@@ -67,11 +66,11 @@ class NotificationDpsRequestSpec extends AnyWordSpec with Matchers {
         request = request
       )
 
-      result.subscriptionCreationDateTime shouldBe "1 June 2025 9:05am"
-      result.submissionDateTime shouldBe "2 June 2025 2:42pm"
-      result.saoHistory.head.startDate shouldBe Some("1 June 2024")
-      result.saoHistory.head.endDate shouldBe Some("2 June 2025")
-      result.companies.head.financialYearEndDate shouldBe "1 June 2025"
+      result.subscriptionCreationDateTime shouldBe LocalDateTime.of(2025, 6, 1, 9, 5)
+      result.submissionDateTime shouldBe LocalDateTime.of(2025, 6, 2, 14, 42)
+      result.saoHistory.head.startDate shouldBe Some(LocalDate.of(2024, 6, 1))
+      result.saoHistory.head.endDate shouldBe Some(LocalDate.of(2025, 6, 2))
+      result.companies.head.financialYearEndDate shouldBe LocalDate.of(2025, 6, 1)
     }
   }
 }

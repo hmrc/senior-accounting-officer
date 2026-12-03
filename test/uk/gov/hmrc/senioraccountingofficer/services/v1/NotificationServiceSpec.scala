@@ -181,7 +181,7 @@ class NotificationServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+          service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockEmailService, Times(1)).sendNotificationEmail(
             exampleContacts,
@@ -199,7 +199,7 @@ class NotificationServiceSpec
         "Unparsable response; Return malformed response error" in {
           configureSubscriptionResponse(OK, "{")
 
-          val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
           result mustBe MalformedResponse(Subscription)
@@ -209,7 +209,7 @@ class NotificationServiceSpec
       "400 Bad Request; Return misalignment error" in {
         configureSubscriptionResponse(BAD_REQUEST)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(Subscription)
       }
@@ -217,7 +217,7 @@ class NotificationServiceSpec
       "401 Unauthorized; Return downstream unauthorised error" in {
         configureSubscriptionResponse(UNAUTHORIZED)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamUnauthorised(Subscription)
       }
@@ -225,7 +225,7 @@ class NotificationServiceSpec
       "403 Forbidden; Return downstream forbidden error" in {
         configureSubscriptionResponse(FORBIDDEN)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamForbidden(Subscription)
       }
@@ -233,7 +233,7 @@ class NotificationServiceSpec
       "500 Internal Server Error; Return \"downstream service error\" error" in {
         configureSubscriptionResponse(INTERNAL_SERVER_ERROR)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceError(Subscription)
       }
@@ -241,7 +241,7 @@ class NotificationServiceSpec
       "503 Service Unavailable; Return downstream service unavailable error" in {
         configureSubscriptionResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceUnavailable(Subscription)
       }
@@ -249,7 +249,7 @@ class NotificationServiceSpec
       "an unknown response code; Return unknown failure error" in {
         configureSubscriptionResponse(618)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe UnknownFailure(Subscription, 618)
       }
@@ -274,7 +274,7 @@ class NotificationServiceSpec
             configurePdfGeneration()
             configureDocumentumPackageService()
 
-            service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+            service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
             verify(
               mockNotificationDpsConnector,
@@ -310,7 +310,7 @@ class NotificationServiceSpec
             configurePdfGeneration()
             configureDocumentumPackageService()
 
-            service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+            service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
             verify(
               mockNotificationDpsConnector,
@@ -339,7 +339,7 @@ class NotificationServiceSpec
             "{"
           )
 
-          val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           result mustBe MalformedResponse(CRMM)
         }
@@ -349,7 +349,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(BAD_REQUEST)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(CRMM)
       }
@@ -358,7 +358,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(UNAUTHORIZED)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamUnauthorised(CRMM)
       }
@@ -367,7 +367,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(FORBIDDEN)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamForbidden(CRMM)
       }
@@ -376,7 +376,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(INTERNAL_SERVER_ERROR)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceError(CRMM)
       }
@@ -385,7 +385,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceUnavailable(CRMM)
       }
@@ -394,7 +394,7 @@ class NotificationServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(618)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe UnknownFailure(CRMM, 618)
       }
@@ -409,7 +409,11 @@ class NotificationServiceSpec
           when(mockAuditSender.notification(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.failed(new IllegalStateException("audit unavailable")))
 
-          service.postNotification(exampleSubscriptionId, incomingRequest).failed.futureValue.getMessage mustBe
+          service
+            .postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true)
+            .failed
+            .futureValue
+            .getMessage mustBe
             "audit unavailable"
           verify(mockNotificationDpsConnector).postNotification(any(), any())(using any())
           verifyNoInteractions(mockEmailService, mockDocumentumPackageService)
@@ -422,7 +426,7 @@ class NotificationServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockAuditSender).notification(
             meq(exampleSubscriptionId),
@@ -459,7 +463,7 @@ class NotificationServiceSpec
           configureCrmmResponse()
           configureDpsResponse(CREATED, "{")
 
-          val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
           verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
           result mustBe MalformedResponse(DPS)
         }
@@ -470,7 +474,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(BAD_REQUEST)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
 
         result mustBe Misalignment(DPS)
@@ -481,7 +485,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(UNAUTHORIZED)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
         result mustBe DownstreamUnauthorised(DPS)
@@ -492,7 +496,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(FORBIDDEN)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
         result mustBe DownstreamForbidden(DPS)
@@ -503,7 +507,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(INTERNAL_SERVER_ERROR)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
         result mustBe DownstreamServiceError(DPS)
@@ -514,7 +518,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
         result mustBe DownstreamServiceUnavailable(DPS)
@@ -525,7 +529,7 @@ class NotificationServiceSpec
         configureCrmmResponse()
         configureDpsResponse(618)
 
-        val result = service.postNotification(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         verify(mockEmailService, Times(0)).sendNotificationEmail(any(), any(), any())(using any)
         result mustBe UnknownFailure(DPS, 618)
@@ -539,8 +543,7 @@ object NotificationServiceSpec {
     NotificationRequest(
       NotificationCompanies(List.empty),
       Saos(List.empty),
-      None,
-      isWelsh = true
+      None
     )
 
   val exampleSubscriptionId        = "123"

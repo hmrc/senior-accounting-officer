@@ -29,7 +29,11 @@ import uk.gov.hmrc.objectstore.client.{Path, RetentionPeriod}
 import uk.gov.hmrc.senioraccountingofficer.connectors.*
 import uk.gov.hmrc.senioraccountingofficer.models.*
 import uk.gov.hmrc.senioraccountingofficer.models.crmm.{RetrieveCustomerRequest, RetrieveCustomerResponse}
-import uk.gov.hmrc.senioraccountingofficer.models.documentum.{DocumentumPackageContext, PreparedSdesSubmission, SubmissionType}
+import uk.gov.hmrc.senioraccountingofficer.models.documentum.{
+  DocumentumPackageContext,
+  PreparedSdesSubmission,
+  SubmissionType
+}
 import uk.gov.hmrc.senioraccountingofficer.models.dps.*
 import uk.gov.hmrc.senioraccountingofficer.models.pdfs.SubmissionTemplatePDFs
 import uk.gov.hmrc.senioraccountingofficer.models.submission.*
@@ -40,6 +44,7 @@ import uk.gov.hmrc.senioraccountingofficer.services.documentum.DocumentumPackage
 
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Try
+
 import java.time.format.DateTimeFormatter
 import java.time.{Clock, LocalDateTime, ZoneId}
 import java.util.Locale
@@ -95,7 +100,7 @@ class SubmissionOperations @Inject() (
         case PackageDocumentum => packageDocument(command)
         case NotifySdes        =>
           val preparedEnglish = required(data.preparedEnglish, "preparedEnglish")
-          val preparedWelsh = if (data.isWelsh) Some(required(data.preparedWelsh, "preparedWelsh")) else None
+          val preparedWelsh   = if data.isWelsh then Some(required(data.preparedWelsh, "preparedWelsh")) else None
 
           for {
             _ <- notify(preparedEnglish)
@@ -170,7 +175,7 @@ class SubmissionOperations @Inject() (
       preparedEnglish <- packages.preparePackage(context, storedPdfs.englishPDF, submittedAt)
       preparedWelsh   <- storedPdfs.welshPDF match {
         case Some(pdf) => packages.preparePackage(context, pdf, submittedAt).map(Some(_))
-        case None => Future.successful(None)
+        case None      => Future.successful(None)
       }
     } yield {
       command.copy(
@@ -224,12 +229,13 @@ class SubmissionOperations @Inject() (
     )
   }
 
-  private def pdfPath(data: SubmissionData, isWelsh: Boolean): Path.File = DocumentumPackageService.stagedPdfObjectStorePath(
-    data.subscriptionId,
-    required(data.reference, "reference"),
-    if data.kind == Notification then SubmissionType.Notification else SubmissionType.Certificate,
-    if isWelsh then "_cy" else ""
-  )
+  private def pdfPath(data: SubmissionData, isWelsh: Boolean): Path.File =
+    DocumentumPackageService.stagedPdfObjectStorePath(
+      data.subscriptionId,
+      required(data.reference, "reference"),
+      if data.kind == Notification then SubmissionType.Notification else SubmissionType.Certificate,
+      if isWelsh then "_cy" else ""
+    )
 
   private def uploadPdf(data: SubmissionData)(using HeaderCarrier): Future[Unit] = {
     val sourceEnglish = data.kind match {
@@ -257,19 +263,21 @@ class SubmissionOperations @Inject() (
 
     val sourceWelsh = (data.kind, data.isWelsh) match {
       case (Notification, true) =>
-        Some(pdf.generateNotificationPdf(
-          NotificationDpsRequest.toPdfNotification(
-            data.subscriptionId,
-            required(data.subscription, "subscription"),
-            required(data.reference, "reference"),
-            required(data.submittedAt, "submittedAt"),
-            required(data.notification, "notification")
-          ),
-          isWelsh = true
-        ))
+        Some(
+          pdf.generateNotificationPdf(
+            NotificationDpsRequest.toPdfNotification(
+              data.subscriptionId,
+              required(data.subscription, "subscription"),
+              required(data.reference, "reference"),
+              required(data.submittedAt, "submittedAt"),
+              required(data.notification, "notification")
+            ),
+            isWelsh = true
+          )
+        )
       case _ => None
     }
-    
+
     sourceWelsh.foreach { source =>
       objectStore.putObject(
         path = pdfPath(data, isWelsh = true),
@@ -279,7 +287,7 @@ class SubmissionOperations @Inject() (
         owner = owner
       )
     }
-    
+
     objectStore
       .putObject(
         path = pdfPath(data, isWelsh = false),
@@ -287,30 +295,34 @@ class SubmissionOperations @Inject() (
         retentionPeriod = RetentionPeriod.OneWeek,
         contentType = Some("application/pdf"),
         owner = owner
-      ).map(_ => ())
+      )
+      .map(_ => ())
   }
 
   private def storedPdf(
-                         data: SubmissionData
-                       )(using HeaderCarrier): Future[SubmissionTemplatePDFs] =
+      data: SubmissionData
+  )(using HeaderCarrier): Future[SubmissionTemplatePDFs] =
     for {
       englishPdf <- getOrUploadPdf(data, isWelsh = false)
-      welshPdf <- if (data.isWelsh) getOrUploadPdf(data, isWelsh = true).map(Some(_)) else Future.successful(None)
+      welshPdf   <- if data.isWelsh then getOrUploadPdf(data, isWelsh = true).map(Some(_)) else Future.successful(None)
     } yield SubmissionTemplatePDFs(
       englishPDF = englishPdf,
       welshPDF = welshPdf
     )
 
-  private def getOrUploadPdf(data: SubmissionData, isWelsh: Boolean)(using HeaderCarrier): Future[Source[ByteString, NotUsed]] =
-    objectStore.getObject[Source[ByteString, NotUsed]](path = pdfPath(data, isWelsh), owner = owner)
+  private def getOrUploadPdf(data: SubmissionData, isWelsh: Boolean)(using
+      HeaderCarrier
+  ): Future[Source[ByteString, NotUsed]] =
+    objectStore
+      .getObject[Source[ByteString, NotUsed]](path = pdfPath(data, isWelsh), owner = owner)
       .flatMap {
         case Some(obj) => Future.successful(obj.content)
-        case None =>
+        case None      =>
           for {
-            _ <- uploadPdf(data)
+            _      <- uploadPdf(data)
             stored <- objectStore.getObject[Source[ByteString, NotUsed]](path = pdfPath(data, isWelsh), owner = owner)
           } yield stored.getOrElse {
-              throw new IllegalStateException(s"Uploaded ${if (isWelsh) "Welsh" else "English"} PDF is missing")
+            throw new IllegalStateException(s"Uploaded ${if isWelsh then "Welsh" else "English"} PDF is missing")
           }.content
       }
 

@@ -24,18 +24,18 @@ import uk.gov.hmrc.senioraccountingofficer.services.submission.SubmissionTestDat
 class SubmissionDataSpec extends AnyWordSpec with Matchers {
   "payload" must {
     "serialize notification data without its idempotency key" in {
-      data().copy(notification = Some(notification)).payload mustBe Json.toJson(
+      data(isWelsh = true).copy(notification = Some(notification)).payload mustBe Json.toJson(
         notification.copy(idempotencyKey = None)
       )
     }
 
     "serialize certificate data without its idempotency key" in {
-      data(SubmissionKind.Certificate).copy(certificate = Some(certificate)).payload mustBe
+      data(SubmissionKind.Certificate, isWelsh = true).copy(certificate = Some(certificate)).payload mustBe
         Json.toJson(certificate.copy(idempotencyKey = None))
     }
 
     "identify a missing notification payload even when a certificate is present" in {
-      val submission = data().copy(notification = None, certificate = Some(certificate))
+      val submission = data(isWelsh = true).copy(notification = None, certificate = Some(certificate))
 
       val exception = intercept[IllegalStateException](submission.payload)
 
@@ -43,7 +43,8 @@ class SubmissionDataSpec extends AnyWordSpec with Matchers {
     }
 
     "identify a missing certificate payload even when a notification is present" in {
-      val submission = data(SubmissionKind.Certificate).copy(certificate = None, notification = Some(notification))
+      val submission =
+        data(SubmissionKind.Certificate, isWelsh = true).copy(certificate = None, notification = Some(notification))
 
       val exception = intercept[IllegalStateException](submission.payload)
 

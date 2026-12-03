@@ -19,12 +19,17 @@ package uk.gov.hmrc.senioraccountingofficer.controllers
 import play.api.Logging
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
-import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, EnsureSaoSubscriptionIdAction, IdentifierAction}
+import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{
+  EnsureCorrelationIdAction,
+  EnsureSaoSubscriptionIdAction,
+  IdentifierAction
+}
 import uk.gov.hmrc.senioraccountingofficer.repositories.submission.SubmissionStateRepository
 import uk.gov.hmrc.senioraccountingofficer.services.ObjectStoreService
 import uk.gov.hmrc.senioraccountingofficer.services.SubmissionDocumentType.{Certificate, Notification}
 
 import scala.concurrent.{ExecutionContext, Future}
+
 import javax.inject.Inject
 
 class PDFController @Inject() (
@@ -42,7 +47,7 @@ class PDFController @Inject() (
   def pdfStatusCertificate(saoSubscriptionId: String, certificateReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val result = objectStore.isCertificatePdfAvailable(saoSubscriptionId, certificateReference)
+        val result = objectStore.isCertificatePdfAvailable(saoSubscriptionId, certificateReference, isWelsh = false)
         result.map {
           case true  => Ok
           case false => NotFound
@@ -66,7 +71,12 @@ class PDFController @Inject() (
   def pdfStatusNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference)
+        val isWelsh = req.lang.code match {
+          case "cy" => true
+          case _    => false
+        }
+
+        val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh = isWelsh)
         result.map {
           case true  => Ok
           case false => NotFound
@@ -80,7 +90,7 @@ class PDFController @Inject() (
           case "cy" => true
           case _    => false
         }
-        
+
         objectStore
           .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification, isWelsh)
           .map {

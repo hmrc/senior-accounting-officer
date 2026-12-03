@@ -53,8 +53,7 @@ object SubmissionTestData {
     ),
     saos = Saos(List(Sao(PersonName("Jane Smith"), None, None))),
     remarks = None,
-    idempotencyKey = Some("test-key"),
-    isWelsh = true
+    idempotencyKey = Some("test-key")
   )
 
   val certificate: CertificateRequest = CertificateRequest(
@@ -112,7 +111,8 @@ object SubmissionTestData {
           "subscription",
           "correlation",
           notification,
-          AuditTags.missing("/senior-accounting-officer/notification")
+          AuditTags.missing("/senior-accounting-officer/notification"),
+          isWelsh
         )
       case SubmissionKind.Certificate =>
         SubmissionData.certificate(
@@ -131,6 +131,10 @@ object SubmissionTestData {
     )
   }
 
-  def command(step: SubmissionStep, kind: SubmissionKind = SubmissionKind.Notification, isWelsh: Boolean): SubmissionCommand =
+  def command(
+      step: SubmissionStep,
+      kind: SubmissionKind = SubmissionKind.Notification,
+      isWelsh: Boolean
+  ): SubmissionCommand =
     SubmissionCommand.start(data(kind, isWelsh)).next(step = step)
 }

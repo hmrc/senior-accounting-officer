@@ -27,24 +27,24 @@ import java.time.{Instant, LocalDateTime}
 import java.util.UUID
 
 final case class SubmissionData(
-                                 orchestrationId: String,
-                                 subscriptionId: String,
-                                 kind: SubmissionKind,
-                                 idempotencyKey: String,
-                                 correlationId: String,
-                                 notification: Option[NotificationRequest],
-                                 certificate: Option[CertificateRequest],
-                                 subscription: Option[GetSubscriptionDpsResponse] = None,
-                                 customerNumber: Option[String] = None,
-                                 reference: Option[String] = None,
-                                 submittedAt: Option[LocalDateTime] = None,
-                                 pdfAttempted: Boolean = false,
-                                 pdfStored: Boolean = false,
-                                 preparedEnglish: Option[PreparedSdesSubmission] = None,
-                                 preparedWelsh: Option[PreparedSdesSubmission] = None,
-                                 auditTags: AuditTags,
-                                 auditGeneratedAt: Option[Instant] = None,
-                                 isWelsh: Boolean = false
+    orchestrationId: String,
+    subscriptionId: String,
+    kind: SubmissionKind,
+    idempotencyKey: String,
+    correlationId: String,
+    notification: Option[NotificationRequest],
+    certificate: Option[CertificateRequest],
+    subscription: Option[GetSubscriptionDpsResponse] = None,
+    customerNumber: Option[String] = None,
+    reference: Option[String] = None,
+    submittedAt: Option[LocalDateTime] = None,
+    pdfAttempted: Boolean = false,
+    pdfStored: Boolean = false,
+    preparedEnglish: Option[PreparedSdesSubmission] = None,
+    preparedWelsh: Option[PreparedSdesSubmission] = None,
+    auditTags: AuditTags,
+    auditGeneratedAt: Option[Instant] = None,
+    isWelsh: Boolean = false
 ) {
 
   def scopeKey: String = SubmissionData.scopeKey(subscriptionId, kind, idempotencyKey)

@@ -62,8 +62,7 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         NotificationRequest(
           saos = Saos(List(testSao)),
           companies = testCompanies,
-          remarks = Some(FreeText(remarks)),
-          isWelsh = true
+          remarks = Some(FreeText(remarks))
         )
       )
     }
@@ -100,8 +99,7 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         NotificationRequest(
           saos = Saos(List(testSao)),
           companies = testCompanies,
-          remarks = None,
-          isWelsh = true
+          remarks = None
         )
       )
     }

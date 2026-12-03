@@ -25,8 +25,12 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+<<<<<<< HEAD
 import play.api.i18n.Messages
 import play.api.i18n.MessagesApi
+=======
+import play.api.i18n.{Messages, MessagesApi}
+>>>>>>> cb3a9be (SAOD-1242 Implement Welsh PDFs)
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.Certificate
 import uk.gov.hmrc.senioraccountingofficer.views.CertificatePdfTemplateViewSpec.*
@@ -35,12 +39,18 @@ import uk.gov.hmrc.senioraccountingofficer.{AdditionalInformationGenerator, PdfT
 
 import scala.concurrent.ExecutionContext
 
+import java.time.format.DateTimeFormatter
+
 class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with MockitoSugar with GuiceOneAppPerSuite {
   override def fakeApplication(): play.api.Application =
     play.api.inject.guice.GuiceApplicationBuilder().configure("work-items.enabled" -> false).build()
 
   given ExecutionContext = ExecutionContext.global
   given ActorSystem      = ActorSystem()
+  given Messages         = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+
+  def dateFormatter: DateTimeFormatter     = DateTimeFormatter.ofPattern("d MMMM yyyy")
+  def dateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma")
 
   val certificateData: Certificate =
     PdfTestData.testCertificateData(
@@ -271,9 +281,9 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       doc.qualCertParagraph.size mustBe 1
 
       certificateData.qualified.mkString("\n") mustBe
-        """Row(Test Company 1,6000032741,00970313,PLC,Active,31 Jan 2025,TaxRegimes(true,true,true,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        """Row(Test Company 1,6000032741,00970313,PLC,Active,2025-01-31,TaxRegimes(true,true,true,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         |Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad ))
-        |Row(Test Arkwright and Co 4,8000077228,00301748,PLC,Active,31 Mar 2025,TaxRegimes(false,true,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        |Row(Test Arkwright and Co 4,8000077228,00301748,PLC,Active,2025-03-31,TaxRegimes(false,true,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         |Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad ))""".stripMargin
 
       doc.qualCertTable.toString mustBe
@@ -304,7 +314,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
           |   </tr>
           |   <tr>
           |    <th class="bold">Financial year end</th>
-          |    <td>31 Jan 2025</td>
+          |    <td>31 January 2025</td>
           |   </tr>
           |   <tr>
           |    <th class="bold">Tax regimes</th>
@@ -342,7 +352,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
           |   </tr>
           |   <tr>
           |    <th class="bold">Financial year end</th>
-          |    <td>31 Mar 2025</td>
+          |    <td>31 March 2025</td>
           |   </tr>
           |   <tr>
           |    <th class="bold">Tax regimes</th>
@@ -399,11 +409,11 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       doc.unqualCertParagraph.size mustBe 1
 
       certificateData.unqualified.mkString("\n") mustBe
-        """Row(Test Halcyon Merchants International 2,8000018620,00814904,PLC,Active,31 Mar 2025,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        """Row(Test Halcyon Merchants International 2,8000018620,00814904,PLC,Active,2025-03-31,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         |Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad ))
-        |Row(Test Pinnacle Freight and Forwarding Solutions 3,1000049581,00906606,PLC,Administration,31 Mar 2025,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        |Row(Test Pinnacle Freight and Forwarding Solutions 3,1000049581,00906606,PLC,Administration,2025-03-31,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         |Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad ))
-        |Row(Test Vortex Supply Co 5,6000042344,00998473,LTD,Active,31 Mar 2025,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        |Row(Test Vortex Supply Co 5,6000042344,00998473,LTD,Active,2025-03-31,TaxRegimes(false,false,false,false,false,false,false,false,false,false),Some(Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         |Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad ))""".stripMargin
 
       unqualCertTableHeaders
@@ -420,7 +430,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
           cols.get(2) mustBe expectedUnqualRow.utr
           cols.get(3) mustBe expectedUnqualRow.companyType.toString
           cols.get(4) mustBe expectedUnqualRow.status.toString
-          cols.get(5) mustBe expectedUnqualRow.financialYearEndDate
+          cols.get(5) mustBe expectedUnqualRow.financialYearEndDate.format(dateFormatter)
         })
       doc.unqualCertTableData.size() mustBe certificateData.unqualified.size
     }
