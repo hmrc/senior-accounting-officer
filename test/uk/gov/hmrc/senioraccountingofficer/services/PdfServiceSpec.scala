@@ -28,7 +28,6 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
-import play.api.i18n.MessagesApi
 import play.api.i18n.{Messages, MessagesApi}
 import play.twirl.api.Html
 import uk.gov.hmrc.senioraccountingofficer.PdfTestData
@@ -100,7 +99,7 @@ class PdfServiceSpec
       val certificate = PdfTestData.testCertificateData(3, None, None)
       val txt         = "certificate"
       val html        = s"<p>$txt</p>"
-      when(mockCertificatePdfTemplate.apply(any(), any())).thenReturn(Html(html))
+      when(mockCertificatePdfTemplate.apply(any())(any())).thenReturn(Html(html))
       when(mockCertificatePdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 

@@ -54,10 +54,8 @@ class PdfService @Inject() (
   def generateCertificatePdf(
       certificate: Certificate
   ): Source[ByteString, ?] = {
-    val messages = messagesApi.preferred(Seq(Lang("en")))
-    val html     = certificatePdfTemplate(certificate, messages).toString
-    
-    // Temp as unrelated but needed to supply implicit
+
+    // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket
     val isWelsh = false
 
     given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))

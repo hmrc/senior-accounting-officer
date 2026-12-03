@@ -25,12 +25,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
-<<<<<<< HEAD
-import play.api.i18n.Messages
-import play.api.i18n.MessagesApi
-=======
 import play.api.i18n.{Messages, MessagesApi}
->>>>>>> cb3a9be (SAOD-1242 Implement Welsh PDFs)
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.Certificate
 import uk.gov.hmrc.senioraccountingofficer.views.CertificatePdfTemplateViewSpec.*
@@ -60,9 +55,8 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
     )
 
   val certificatePdfTemplate: CertificatePdfView = app.injector.instanceOf[CertificatePdfView]
-  val messages: Messages                         = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
 
-  val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData, messages).body)
+  val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData).body)
 
   "CertificatePdfView" must {
 
@@ -98,7 +92,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "check the 'bookmarks' section of the pdf view, when the 'additional information', 'qualified' and 'unqualified' certificate attributes does not exist" in {
       val certificate   = PdfTestData.testCertificateData(3, None, None).copy(companies = Seq())
-      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       doc.bookmarks.select("bookmark").size mustBe 7
       doc.bookmarks.select("bookmark").eachAttr("name").size mustBe 7
@@ -145,7 +139,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "display the 'submission' section of the pdf view, when there is not an 'authorised submitter'" in {
       val certificate   = certificateData.copy(submitterName = None)
-      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       doc.submissionSubheading.text() mustBe subheadings(0)
 
@@ -230,7 +224,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
           Option(AdditionalInformationGenerator.generate(totalBytes = 32767L, 1))
         )
 
-      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData, messages).body)
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData).body)
 
       doc.declarationSubheading.text() mustBe subheadings(3)
       declarationHeadersNoAssistant
@@ -251,7 +245,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
     "display the 'additional information' section of the pdf view when there is additional information" in {
       val additionalInformation = "1. First item\r\n2. Second item\n\nA new paragraph with <unsafe> text"
       val certificate           = certificateData.copy(additionalInformation = Some(additionalInformation))
-      val additionalInfoDoc     = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val additionalInfoDoc     = Jsoup.parse(certificatePdfTemplate(certificate).body)
       val actualAddInfo         = additionalInfoDoc.addInfo.first()
 
       additionalInfoDoc.addInfoSubheading.text mustBe subheadings(4)
@@ -263,7 +257,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "not display the 'additional information' section when additional information is not given" in {
       val certificate     = PdfTestData.testCertificateData(3, None, None)
-      val doc: Document   = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc: Document   = Jsoup.parse(certificatePdfTemplate(certificate).body)
       val expectedAddInfo = "Not provided"
       val actualAddInfo   = doc.addInfo.eachText()
 
@@ -369,7 +363,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "use singular company wording for one qualified certificate" in {
       val certificate      = certificateData.copy(companies = certificateData.qualified.take(1))
-      val singleCompanyDoc = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val singleCompanyDoc = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       singleCompanyDoc.qualCertParagraph.text mustBe
         "In accordance with paragraph 2, Schedule 46 of the Finance Act 2009, I Test Jackson Brown, the Senior Accounting Officer, hereby certify that 1 company did not have appropriate tax accounting arrangements."
@@ -377,7 +371,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "display 'Not provided' the 'qualified certificates' section on the pdf view, when there is no qualified companies " in {
       val certificate   = certificateData.copy(companies = Seq())
-      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       doc.select("qualified-page").size() mustBe 1
       doc.select("qulified-page").isEmpty mustBe true
@@ -391,7 +385,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
       val qualification = "First line\nSecond <unsafe> line"
       val qualified     = certificateData.qualified.head.copy(additionalInformation = Some(qualification))
       val certificate   = certificateData.copy(companies = Seq(qualified))
-      val doc           = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc           = Jsoup.parse(certificatePdfTemplate(certificate).body)
       val statementCell = doc.select("qualified-page table td").last()
 
       statementCell.select("br").isEmpty mustBe true
@@ -437,7 +431,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "use singular company wording for one unqualified certificate" in {
       val certificate      = certificateData.copy(companies = certificateData.unqualified.take(1))
-      val singleCompanyDoc = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val singleCompanyDoc = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       singleCompanyDoc.unqualCertParagraph.text mustBe
         "In accordance with Paragraph 2, Schedule 46 of the Finance Act 2009, I Test Jackson Brown, the Senior Accounting Officer hereby certify that 1 company had appropriate tax accounting arrangements throughout the year."
@@ -445,7 +439,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
 
     "display 'Not provided' under the 'unqualified certificates' section on the pdf view, when there are no unqualified companies" in {
       val certificate   = certificateData.copy(companies = Seq())
-      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate, messages).body)
+      val doc: Document = Jsoup.parse(certificatePdfTemplate(certificate).body)
 
       doc.unqualCertSubheading.text mustBe "Companies with an unqualified certificate"
       doc.unqualCertParagraph.text mustBe "Not provided"
