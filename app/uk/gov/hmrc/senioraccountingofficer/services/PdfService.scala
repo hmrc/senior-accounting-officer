@@ -21,6 +21,8 @@ import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.scaladsl.{Source, StreamConverters}
 import org.apache.pekko.util.ByteString
 import play.api.Logger
+import play.api.i18n.Lang
+import play.api.i18n.MessagesApi
 import uk.gov.hmrc.senioraccountingofficer.models.dps.NominatedCompany
 import uk.gov.hmrc.senioraccountingofficer.models.requests.{CompanyStatus, CompanyType}
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
@@ -34,8 +36,6 @@ import java.io.{PipedInputStream, PipedOutputStream}
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
-import play.api.i18n.MessagesApi
-import play.api.i18n.Lang
 
 class PdfService @Inject() (
     openHtmlToPdfService: OpenHtmlToPdfService,

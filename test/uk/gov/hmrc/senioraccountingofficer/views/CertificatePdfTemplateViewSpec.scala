@@ -25,6 +25,8 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.i18n.Messages
+import play.api.i18n.MessagesApi
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.Certificate
 import uk.gov.hmrc.senioraccountingofficer.views.CertificatePdfTemplateViewSpec.*
@@ -32,7 +34,6 @@ import uk.gov.hmrc.senioraccountingofficer.views.html.CertificatePdfView
 import uk.gov.hmrc.senioraccountingofficer.{AdditionalInformationGenerator, PdfTestData}
 
 import scala.concurrent.ExecutionContext
-import play.api.i18n.MessagesApi
 
 class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with MockitoSugar with GuiceOneAppPerSuite {
   override def fakeApplication(): play.api.Application =
@@ -49,7 +50,7 @@ class CertificatePdfTemplateViewSpec extends AnyWordSpec with Matchers with Mock
     )
 
   val certificatePdfTemplate: CertificatePdfView = app.injector.instanceOf[CertificatePdfView]
-  val messages                                   = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+  val messages: Messages                         = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
 
   val doc: Document = Jsoup.parse(certificatePdfTemplate(certificateData, messages).body)
 
