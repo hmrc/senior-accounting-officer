@@ -52,7 +52,7 @@ class PdfService @Inject() (
   def generateCertificatePdf(
       certificate: Certificate
   ): Source[ByteString, ?] = {
-    val messages = messagesApi.preferred(Seq(Lang(if certificate.isWelsh then "cy" else "en")))
+    val messages = messagesApi.preferred(Seq(Lang("en")))
     val html     = certificatePdfTemplate(certificate, messages).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
@@ -77,8 +77,7 @@ object PdfService {
       saoEmail: String,
       submitterName: Option[String],
       companies: Seq[Certificate.Row],
-      additionalInformation: Option[String] = None,
-      isWelsh: Boolean = true
+      additionalInformation: Option[String] = None
   )
 
   object Certificate {
