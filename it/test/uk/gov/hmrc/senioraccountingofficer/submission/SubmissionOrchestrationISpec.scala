@@ -168,7 +168,9 @@ class SubmissionOrchestrationISpec
   "Failure retention" must {
     "extend legacy failures from their failure time but leave expired records alone" in {
       clock.set(Instant.parse("2030-07-01T10:00:00Z"))
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -196,7 +198,9 @@ class SubmissionOrchestrationISpec
     }
 
     "extend the whole orchestration from a stable failure timestamp and preserve it during replay - English" in {
-      val submission = command(NotifySdes, isWelsh = false).copy(data = data(isWelsh = false).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = false)
+        .copy(data = data(isWelsh = false)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       queues(EnsurePdf).enqueue(submission.next(EnsurePdf)).futureValue
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
@@ -220,7 +224,9 @@ class SubmissionOrchestrationISpec
     }
 
     "extend the whole orchestration from a stable failure timestamp and preserve it during replay - Welsh" in {
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
       seed(submission)
       queues(EnsurePdf).enqueue(submission.next(EnsurePdf)).futureValue
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
@@ -246,7 +252,9 @@ class SubmissionOrchestrationISpec
 
   "Configured SDES replay" must {
     "replay a successful notification once per configured run ID - English" in {
-      val submission = command(NotifySdes, isWelsh = false).copy(data = data(isWelsh = false).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = false)
+        .copy(data = data(isWelsh = false)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       run(NotifySdes)
       for runId <- Seq("first", "second", "first", "second") do {
@@ -264,7 +272,9 @@ class SubmissionOrchestrationISpec
     }
 
     "replay a successful notification once per configured run ID - Welsh" in {
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
       seed(submission)
       run(NotifySdes)
       for runId <- Seq("first", "second", "first", "second") do {
@@ -283,7 +293,9 @@ class SubmissionOrchestrationISpec
 
     "replay a configured failure at the configured UTC time and complete successfully - English" in {
       clock.set(Instant.parse("2030-07-01T10:59:00Z"))
-      val submission = command(NotifySdes, isWelsh = false).copy(data = data(isWelsh = false).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = false)
+        .copy(data = data(isWelsh = false)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -314,7 +326,9 @@ class SubmissionOrchestrationISpec
 
     "replay a configured failure at the configured UTC time and complete successfully - Welsh" in {
       clock.set(Instant.parse("2030-07-01T10:59:00Z"))
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -344,7 +358,9 @@ class SubmissionOrchestrationISpec
     }
 
     "atomically replay only once, execute the notification again and preserve its data - English" in {
-      val submission = command(NotifySdes, isWelsh = false).copy(data = data(isWelsh = false).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = false)
+        .copy(data = data(isWelsh = false)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -369,7 +385,9 @@ class SubmissionOrchestrationISpec
 
 
     "atomically replay only once, execute the notification again and preserve its data - Welsh" in {
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission), preparedWelsh = Some(preparedSdesSubmission)))
       seed(submission)
       doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
         .when(mockSubmissionOperations)
@@ -393,7 +411,9 @@ class SubmissionOrchestrationISpec
     }
 
     "ignore pending, active, missing and expired work items" in {
-      val submission = command(NotifySdes, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(preparedSdesSubmission)))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(preparedSdesSubmission)))
       seed(submission)
       val repository = queues(NotifySdes)
       repository.replaySdes(submission.data.orchestrationId, "test-run").futureValue mustBe false
@@ -423,7 +443,9 @@ class SubmissionOrchestrationISpec
       clock.set(Instant.parse("2030-07-01T08:59:00Z"))
       val oldPackage = preparedSdesSubmission.copy(checksum = "old-checksum")
       val newPackage = oldPackage.copy(checksum = "new-checksum", contentLength = 200L)
-      val submission = command(EnsurePdf, isWelsh = true).copy(data = data(isWelsh = true).copy(preparedEnglish = Some(oldPackage)))
+      val submission = command(EnsurePdf, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(preparedEnglish = Some(oldPackage)))
       seed(submission)
       run(EnsurePdf)
       run(PackageDocumentum)
@@ -612,7 +634,9 @@ class SubmissionOrchestrationISpec
     }
 
     "reject PDF completion without a reference without publishing a terminal state" in {
-      val submission = command(InitialPdf, isWelsh = true).copy(data = data(isWelsh = true).copy(reference = None, pdfAttempted = true))
+      val submission = command(InitialPdf, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+        .copy(reference = None, pdfAttempted = true))
       states.initialize(submission.data).futureValue
       val before = states.get(submission.data.scopeKey).futureValue
 
@@ -932,7 +956,9 @@ class SubmissionOrchestrationISpec
 
     for step <- Seq(SendEmail, EnsurePdf, PackageDocumentum, NotifySdes) do {
       s"handle $step failures without changing the recorded public outcome" in {
-        val submission = command(step, isWelsh = true).copy(data = data(isWelsh = true).copy(pdfAttempted = true, pdfStored = true))
+        val submission = command(step, isWelsh = true)
+          .copy(data = data(isWelsh = true)
+          .copy(pdfAttempted = true, pdfStored = true))
         seed(submission)
         states.publish(submission).futureValue
         val publicOutcome = states.get(submission.data.scopeKey).futureValue.value
@@ -959,7 +985,9 @@ class SubmissionOrchestrationISpec
   "SubmissionWorker.maintain" must {
     "expire successful submissions after seven days" in {
       val root =
-        SubmissionCommand.start(data(isWelsh = true).copy(pdfAttempted = true, pdfStored = true)).copy(operationFinished = true)
+        SubmissionCommand.start(data(isWelsh = true)
+          .copy(pdfAttempted = true, pdfStored = true))
+          .copy(operationFinished = true)
       doReturn(Seq.empty[SubmissionCommand]).when(mockSubmissionOperations).successors(any())
       seed(root)
       run(RetrieveSubscription)
