@@ -27,6 +27,8 @@ import scala.collection.mutable.ListBuffer
 import scala.concurrent.ExecutionContext
 import scala.util.Random
 
+import java.time.{LocalDate, LocalDateTime}
+
 object PdfTestData {
   private val rand = Random(1L)
 
@@ -47,7 +49,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Administration,
-      financialYearEndDate = "31 Jan 2025",
+      financialYearEndDate = LocalDate.of(2025, 1, 31),
       qualifiedRegimes = TaxRegimes(
         corporationTax = true,
         vat = true,
@@ -67,7 +69,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Jan 2025",
+      financialYearEndDate = LocalDate.of(2025, 1, 31),
       qualifiedRegimes = TaxRegimes(
         corporationTax = true,
         vat = true,
@@ -80,7 +82,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Pinnacle Freight and Forwarding Solutions $index",
@@ -88,7 +90,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       status = CompanyStatus.Administration,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Arkwright and Co $index",
@@ -96,7 +98,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025",
+      financialYearEndDate = LocalDate.of(2025, 3, 31),
       qualifiedRegimes = TaxRegimes(
         vat = true
       )
@@ -107,7 +109,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Nexora Trading $index",
@@ -115,7 +117,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Caldwell Imports and Distribution Partners $index",
@@ -123,7 +125,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Stratos Ventures $index",
@@ -131,7 +133,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Dormant,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Ironclad Exports $index",
@@ -139,7 +141,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Luminary Goods and Global Trade Services $index",
@@ -147,7 +149,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Administration,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Tesseract Cargo $index",
@@ -155,7 +157,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Drift and Sons $index",
@@ -163,7 +165,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Dormant,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Orizon Distributers $index",
@@ -171,7 +173,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Meridian Haulers International Freight $index",
@@ -179,7 +181,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Cobalt Solutions $index",
@@ -187,7 +189,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Administration,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Farpoint Trading $index",
@@ -195,7 +197,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Verity Logistics and Supply Chain Management $index",
@@ -203,7 +205,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Quantum Carriers $index",
@@ -211,7 +213,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Dormant,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Solace Freight $index",
@@ -219,7 +221,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Templar Supplies and Procurement Solutions $index",
@@ -227,7 +229,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Liquidation,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Echelon Brokers $index",
@@ -235,7 +237,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Silverline Cargo $index",
@@ -243,7 +245,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Wavecrest Imports $index",
@@ -251,7 +253,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Dormant,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Crestview Partners and Associated Trading $index",
@@ -259,7 +261,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Novaline Exports $index",
@@ -267,7 +269,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Tangent Wholesale $index",
@@ -275,7 +277,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Liquidation,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Fieldstone Commerce and Overseas Distribution $index",
@@ -283,7 +285,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Auris Distribution $index",
@@ -291,7 +293,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Stellarex Holdings $index",
@@ -299,7 +301,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       status = CompanyStatus.Dormant,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Ravenport Traders and International Brokers $index",
@@ -307,7 +309,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.LTD,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     ),
     Certificate.Row(
       companyName = "Test Ironveil Ventures $index",
@@ -315,7 +317,7 @@ object PdfTestData {
       crn = generateCrn,
       companyType = CompanyType.PLC,
       CompanyStatus.Active,
-      financialYearEndDate = "31 Mar 2025"
+      financialYearEndDate = LocalDate.of(2025, 3, 31)
     )
   )
 
@@ -363,13 +365,21 @@ object PdfTestData {
     Notification(
       nominatedCompany = NominatedCompany(Some(generateCrn), "Test ABC Limited", generateUtr),
       subscriptionId = "XMPLR0123456789",
-      subscriptionCreationDateTime = "1 May 2025 9:15am",
+      subscriptionCreationDateTime = LocalDateTime.of(2025, 5, 1, 9, 15),
       submissionId = "Noti0987654321",
-      submissionDateTime = "2 May 2025 2:42pm",
+      submissionDateTime = LocalDateTime.of(2025, 5, 2, 14, 42),
       saoHistory = List(
-        SaoTenure(name = "Fake Jackson Brown", startDate = Some("1 June 2024")),
-        SaoTenure(name = "Fake Ashley Ross", startDate = Some("1 January 2024"), endDate = Some("31 May 2024")),
-        SaoTenure(name = "Fake John Smith", startDate = Some("1 January 2023"), endDate = Some("31 May 2023"))
+        SaoTenure(name = "Fake Jackson Brown", startDate = Some(LocalDate.of(2024, 6, 1))),
+        SaoTenure(
+          name = "Fake Ashley Ross",
+          startDate = Some(LocalDate.of(2024, 1, 1)),
+          endDate = Some(LocalDate.of(2024, 5, 31))
+        ),
+        SaoTenure(
+          name = "Fake John Smith",
+          startDate = Some(LocalDate.of(2023, 1, 1)),
+          endDate = Some(LocalDate.of(2023, 5, 31))
+        )
       ),
       companies = genNotificationTestCompanies(rows),
       additionalInformation = additionalInformation

@@ -29,8 +29,13 @@ import uk.gov.hmrc.objectstore.client.{Path, RetentionPeriod}
 import uk.gov.hmrc.senioraccountingofficer.connectors.*
 import uk.gov.hmrc.senioraccountingofficer.models.*
 import uk.gov.hmrc.senioraccountingofficer.models.crmm.{RetrieveCustomerRequest, RetrieveCustomerResponse}
-import uk.gov.hmrc.senioraccountingofficer.models.documentum.{DocumentumPackageContext, SubmissionType}
+import uk.gov.hmrc.senioraccountingofficer.models.documentum.{
+  DocumentumPackageContext,
+  PreparedSdesSubmission,
+  SubmissionType
+}
 import uk.gov.hmrc.senioraccountingofficer.models.dps.*
+import uk.gov.hmrc.senioraccountingofficer.models.pdfs.SubmissionTemplatePDFs
 import uk.gov.hmrc.senioraccountingofficer.models.submission.*
 import uk.gov.hmrc.senioraccountingofficer.models.submission.SubmissionKind.*
 import uk.gov.hmrc.senioraccountingofficer.models.submission.SubmissionStep.*
@@ -88,25 +93,20 @@ class SubmissionOperations @Inject() (
         case EnsurePdf if command.pdfReplayRequestedAt.isDefined => uploadPdf(data).map(_ => command)
         case EnsurePdf                                           =>
           storedPdf(data).map { source =>
-            source.runWith(Sink.cancelled)
+            source.englishPDF.runWith(Sink.cancelled)
+            source.welshPDF.map(welshSource => welshSource.runWith(Sink.cancelled))
             command
           }
         case PackageDocumentum => packageDocument(command)
         case NotifySdes        =>
-          val prepared = required(data.prepared, "prepared")
-          sdes
-            .notifyFileReady(
-              fileName = prepared.fileName,
-              owner = prepared.owner,
-              objectStorePath = prepared.objectStorePath,
-              base64Checksum = prepared.checksum,
-              contentLength = prepared.contentLength
-            )
-            .map { response =>
-              if response.status != ACCEPTED && response.status != NO_CONTENT then
-                throw SubmissionFailures.response(status = response.status)
-              command
-            }
+          val preparedEnglish = required(data.preparedEnglish, "preparedEnglish")
+          val preparedWelsh   = if data.isWelsh then Some(required(data.preparedWelsh, "preparedWelsh")) else None
+
+          for {
+            _ <- notify(preparedEnglish)
+            _ <- preparedWelsh.fold(Future.unit)(notify)
+          } yield command
+
         case Audit => audit.send(data).map(_ => command)
       }
     }
@@ -170,14 +170,20 @@ class SubmissionOperations @Inject() (
           data.customerNumber
         )
     }
-    storedPdf(data).flatMap { source =>
-      packages
-        .preparePackage(
-          context,
-          source,
-          submittedAt
+    for {
+      storedPdfs      <- storedPdf(data)
+      preparedEnglish <- packages.preparePackage(context, storedPdfs.englishPDF, submittedAt)
+      preparedWelsh   <- storedPdfs.welshPDF match {
+        case Some(pdf) => packages.preparePackage(context, pdf, submittedAt).map(Some(_))
+        case None      => Future.successful(None)
+      }
+    } yield {
+      command.copy(
+        data = data.copy(
+          preparedEnglish = Some(preparedEnglish),
+          preparedWelsh = preparedWelsh
         )
-        .map(prepared => command.copy(data = data.copy(prepared = Some(prepared))))
+      )
     }
   }
 
@@ -223,14 +229,16 @@ class SubmissionOperations @Inject() (
     )
   }
 
-  private def pdfPath(data: SubmissionData): Path.File = DocumentumPackageService.stagedPdfObjectStorePath(
-    data.subscriptionId,
-    required(data.reference, "reference"),
-    if data.kind == Notification then SubmissionType.Notification else SubmissionType.Certificate
-  )
+  private def pdfPath(data: SubmissionData, isWelsh: Boolean): Path.File =
+    DocumentumPackageService.stagedPdfObjectStorePath(
+      data.subscriptionId,
+      required(data.reference, "reference"),
+      if data.kind == Notification then SubmissionType.Notification else SubmissionType.Certificate,
+      if isWelsh then "_cy" else ""
+    )
 
   private def uploadPdf(data: SubmissionData)(using HeaderCarrier): Future[Unit] = {
-    val source = data.kind match {
+    val sourceEnglish = data.kind match {
       case Notification =>
         pdf.generateNotificationPdf(
           NotificationDpsRequest.toPdfNotification(
@@ -239,7 +247,8 @@ class SubmissionOperations @Inject() (
             required(data.reference, "reference"),
             required(data.submittedAt, "submittedAt"),
             required(data.notification, "notification")
-          )
+          ),
+          isWelsh = false
         )
       case Certificate =>
         pdf.generateCertificatePdf(
@@ -251,10 +260,38 @@ class SubmissionOperations @Inject() (
           )
         )
     }
+
+    val sourceWelsh = (data.kind, data.isWelsh) match {
+      case (Notification, true) =>
+        Some(
+          pdf.generateNotificationPdf(
+            NotificationDpsRequest.toPdfNotification(
+              data.subscriptionId,
+              required(data.subscription, "subscription"),
+              required(data.reference, "reference"),
+              required(data.submittedAt, "submittedAt"),
+              required(data.notification, "notification")
+            ),
+            isWelsh = true
+          )
+        )
+      case _ => None
+    }
+
+    sourceWelsh.foreach { source =>
+      objectStore.putObject(
+        path = pdfPath(data, isWelsh = true),
+        content = source,
+        retentionPeriod = RetentionPeriod.OneWeek,
+        contentType = Some("application/pdf"),
+        owner = owner
+      )
+    }
+
     objectStore
       .putObject(
-        path = pdfPath(data),
-        content = source,
+        path = pdfPath(data, isWelsh = false),
+        content = sourceEnglish,
         retentionPeriod = RetentionPeriod.OneWeek,
         contentType = Some("application/pdf"),
         owner = owner
@@ -262,15 +299,46 @@ class SubmissionOperations @Inject() (
       .map(_ => ())
   }
 
-  private def storedPdf(data: SubmissionData)(using HeaderCarrier): Future[Source[ByteString, NotUsed]] =
-    objectStore.getObject[Source[ByteString, NotUsed]](path = pdfPath(data), owner = owner).flatMap {
-      case Some(value) => Future.successful(value.content)
-      case None        =>
-        for {
-          _      <- uploadPdf(data)
-          stored <- objectStore.getObject[Source[ByteString, NotUsed]](path = pdfPath(data), owner = owner)
-        } yield stored.getOrElse(throw new IllegalStateException("Uploaded PDF is missing")).content
-    }
+  private def storedPdf(
+      data: SubmissionData
+  )(using HeaderCarrier): Future[SubmissionTemplatePDFs] =
+    for {
+      englishPdf <- getOrUploadPdf(data, isWelsh = false)
+      welshPdf   <- if data.isWelsh then getOrUploadPdf(data, isWelsh = true).map(Some(_)) else Future.successful(None)
+    } yield SubmissionTemplatePDFs(
+      englishPDF = englishPdf,
+      welshPDF = welshPdf
+    )
+
+  private def getOrUploadPdf(data: SubmissionData, isWelsh: Boolean)(using
+      HeaderCarrier
+  ): Future[Source[ByteString, NotUsed]] =
+    objectStore
+      .getObject[Source[ByteString, NotUsed]](path = pdfPath(data, isWelsh), owner = owner)
+      .flatMap {
+        case Some(obj) => Future.successful(obj.content)
+        case None      =>
+          for {
+            _      <- uploadPdf(data)
+            stored <- objectStore.getObject[Source[ByteString, NotUsed]](path = pdfPath(data, isWelsh), owner = owner)
+          } yield stored.getOrElse {
+            throw new IllegalStateException(s"Uploaded ${if isWelsh then "Welsh" else "English"} PDF is missing")
+          }.content
+      }
+
+  private def notify(prepared: PreparedSdesSubmission)(using HeaderCarrier): Future[Unit] =
+    sdes
+      .notifyFileReady(
+        fileName = prepared.fileName,
+        owner = prepared.owner,
+        objectStorePath = prepared.objectStorePath,
+        base64Checksum = prepared.checksum,
+        contentLength = prepared.contentLength
+      )
+      .map { response =>
+        if response.status != ACCEPTED && response.status != NO_CONTENT then
+          throw SubmissionFailures.response(status = response.status)
+      }
 
   private def recipients(data: SubmissionData): Seq[SubmissionEmail] = data.kind match {
     case Notification =>

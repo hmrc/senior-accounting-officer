@@ -21,8 +21,7 @@ import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.scaladsl.{Source, StreamConverters}
 import org.apache.pekko.util.ByteString
 import play.api.Logger
-import play.api.i18n.Lang
-import play.api.i18n.MessagesApi
+import play.api.i18n.{Lang, Messages, MessagesApi}
 import uk.gov.hmrc.senioraccountingofficer.models.dps.NominatedCompany
 import uk.gov.hmrc.senioraccountingofficer.models.requests.{CompanyStatus, CompanyType}
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
@@ -34,6 +33,7 @@ import scala.concurrent.{ExecutionContext, Future, blocking}
 
 import java.io.{PipedInputStream, PipedOutputStream}
 import java.time.format.DateTimeFormatter
+import java.time.{LocalDate, LocalDateTime}
 import java.util.Locale
 import javax.inject.Inject
 
@@ -44,7 +44,9 @@ class PdfService @Inject() (
     messagesApi: MessagesApi
 )(implicit val ec: ExecutionContext, actorSystem: ActorSystem) {
 
-  def generateNotificationPdf(notification: Notification): Source[ByteString, ?] = {
+  def generateNotificationPdf(notification: Notification, isWelsh: Boolean): Source[ByteString, ?] = {
+    given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
+
     val html = notificationPdfTemplate(notification).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
@@ -52,8 +54,13 @@ class PdfService @Inject() (
   def generateCertificatePdf(
       certificate: Certificate
   ): Source[ByteString, ?] = {
-    val messages = messagesApi.preferred(Seq(Lang("en")))
-    val html     = certificatePdfTemplate(certificate, messages).toString
+
+    // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket
+    val isWelsh = false
+
+    given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
+
+    val html = certificatePdfTemplate(certificate).toString
     openHtmlToPdfService.builderFor(html).asSource
   }
 
@@ -61,8 +68,12 @@ class PdfService @Inject() (
 
 object PdfService {
 
-  val dateFormatter: DateTimeFormatter     = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
-  val dateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", Locale.ENGLISH)
+  val certDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", Locale.ENGLISH)
+
+  def dateFormatter(using messages: Messages): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy", messages.lang.locale)
+  def dateTimeFormatter(using messages: Messages): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy h:mma", messages.lang.locale)
 
   def companyNoun(count: Int): String = if count == 1 then "company" else "companies"
 
@@ -87,7 +98,7 @@ object PdfService {
         crn: String,
         companyType: CompanyType,
         status: CompanyStatus,
-        financialYearEndDate: String,
+        financialYearEndDate: LocalDate,
         qualifiedRegimes: TaxRegimes = TaxRegimes(),
         additionalInformation: Option[String] = None
     )
@@ -133,13 +144,13 @@ object PdfService {
     }
   }
 
-  final case class SaoTenure(name: String, startDate: Option[String] = None, endDate: Option[String] = None)
+  final case class SaoTenure(name: String, startDate: Option[LocalDate] = None, endDate: Option[LocalDate] = None)
 
   final case class Notification(
       subscriptionId: String,
-      subscriptionCreationDateTime: String,
+      subscriptionCreationDateTime: LocalDateTime,
       nominatedCompany: NominatedCompany,
-      submissionDateTime: String,
+      submissionDateTime: LocalDateTime,
       submissionId: String,
       saoHistory: Seq[SaoTenure],
       companies: Seq[Notification.Row],
@@ -153,7 +164,7 @@ object PdfService {
         crn: String,
         companyType: CompanyType,
         status: CompanyStatus,
-        financialYearEndDate: String
+        financialYearEndDate: LocalDate
     )
 
     extension (row: Row) {

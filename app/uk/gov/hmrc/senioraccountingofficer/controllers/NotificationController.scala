@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.senioraccountingofficer.controllers
 
+import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, IdentifierAction}
 import uk.gov.hmrc.senioraccountingofficer.models.requests.NotificationRequest
@@ -32,9 +33,12 @@ class NotificationController @Inject() (
     ensureCorrelationId: EnsureCorrelationIdAction,
     submissions: Provider[SubmissionService]
 )(using ExecutionContext)
-    extends BaseController(cc) {
+    extends BaseController(cc)
+    with I18nSupport {
   def postNotificationWithFaultTolerance: Action[String] =
     (identify andThen ensureCorrelationId).async(parse.tolerantText) { implicit request =>
+      val isWelsh = request.lang.code == "cy"
+
       ValidateRequest.as[NotificationRequest] { payload =>
         submissions
           .get()
@@ -43,7 +47,8 @@ class NotificationController @Inject() (
               subscriptionId = request.saoSubscriptionId,
               correlationId = getCorrelationId,
               request = payload,
-              auditTags = AuditTags.from(path = request.path, hc = hc)
+              auditTags = AuditTags.from(path = request.path, hc = hc),
+              isWelsh = isWelsh
             )
           )
       }

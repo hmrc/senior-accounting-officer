@@ -104,14 +104,15 @@ object SubmissionTestData {
     updated = time
   )
 
-  def data(kind: SubmissionKind = SubmissionKind.Notification): SubmissionData = {
+  def data(kind: SubmissionKind = SubmissionKind.Notification, isWelsh: Boolean): SubmissionData = {
     val initial = kind match {
       case SubmissionKind.Notification =>
         SubmissionData.notification(
           "subscription",
           "correlation",
           notification,
-          AuditTags.missing("/senior-accounting-officer/notification")
+          AuditTags.missing("/senior-accounting-officer/notification"),
+          isWelsh
         )
       case SubmissionKind.Certificate =>
         SubmissionData.certificate(
@@ -125,10 +126,15 @@ object SubmissionTestData {
       subscription = Some(subscription),
       customerNumber = Some("customer-number"),
       reference = Some("REF123"),
-      submittedAt = Some(time)
+      submittedAt = Some(time),
+      isWelsh = isWelsh
     )
   }
 
-  def command(step: SubmissionStep, kind: SubmissionKind = SubmissionKind.Notification): SubmissionCommand =
-    SubmissionCommand.start(data(kind)).next(step = step)
+  def command(
+      step: SubmissionStep,
+      kind: SubmissionKind = SubmissionKind.Notification,
+      isWelsh: Boolean
+  ): SubmissionCommand =
+    SubmissionCommand.start(data(kind, isWelsh)).next(step = step)
 }

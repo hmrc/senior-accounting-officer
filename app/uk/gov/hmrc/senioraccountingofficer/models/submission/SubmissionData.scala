@@ -40,9 +40,11 @@ final case class SubmissionData(
     submittedAt: Option[LocalDateTime] = None,
     pdfAttempted: Boolean = false,
     pdfStored: Boolean = false,
-    prepared: Option[PreparedSdesSubmission] = None,
+    preparedEnglish: Option[PreparedSdesSubmission] = None,
+    preparedWelsh: Option[PreparedSdesSubmission] = None,
     auditTags: AuditTags,
-    auditGeneratedAt: Option[Instant] = None
+    auditGeneratedAt: Option[Instant] = None,
+    isWelsh: Boolean = false
 ) {
 
   def scopeKey: String = SubmissionData.scopeKey(subscriptionId, kind, idempotencyKey)
@@ -101,7 +103,8 @@ object SubmissionData {
       subscriptionId: String,
       correlationId: String,
       request: NotificationRequest,
-      auditTags: AuditTags
+      auditTags: AuditTags,
+      isWelsh: Boolean
   ): SubmissionData =
     SubmissionData(
       orchestrationId = UUID.randomUUID().toString,
@@ -111,7 +114,8 @@ object SubmissionData {
       correlationId = correlationId,
       notification = Some(request.copy(idempotencyKey = None)),
       certificate = None,
-      auditTags = auditTags
+      auditTags = auditTags,
+      isWelsh = isWelsh
     )
 
   def certificate(
