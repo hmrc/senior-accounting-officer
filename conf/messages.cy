@@ -1,5 +1,9 @@
 notification.pdf.logo.text = Hysbysiad a thystysgrif Uwch-swyddog Cyfrifyddu
 
+notification.pdf.meta.author = HMRC forms service
+notification.pdf.meta.subject = SAO notification submission record
+notification.pdf.meta.creator = HMRC forms service
+
 notification.pdf.page = Tudalen
 notification.pdf.page.of = o
 notification.pdf.page.continued = continued
