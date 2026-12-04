@@ -173,6 +173,7 @@
     }
 }
 
+/* https://github.com/openhtmltopdf/openhtmltopdf/wiki/Cut-off-page-support */
 @pageStyles() = {
     @@page {
         size: A4 portrait;
@@ -181,14 +182,14 @@
         -fs-overflow-pages-direction: ltr; /* Also available is rtl */
 
         @@top-left {
-        content: element(header)
+            content: element(header)
         }
 
         @@top-right {
-        /* Note the use of the -fs-if-cut-off function below. */
-        content: "@messages("notification.pdf.page") " counter(page) -fs-if-cut-off(" @messages("notification.pdf.page.continued") ") " @messages("notification.pdf.page.of") " counter(pages);
-        font-family: Helvetica, sans-serif;
-        font-size: 16px;
+            /* Note the use of the -fs-if-cut-off function below. */
+            content: "@messages("notification.pdf.page") " counter(page) -fs-if-cut-off(" @messages("notification.pdf.page.continued") ") " @messages("notification.pdf.page.of") " counter(pages);
+            font-family: Helvetica, sans-serif;
+            font-size: 16px;
         }
     }
 }
