@@ -37,12 +37,12 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
   def isNotificationPdfAvailable(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    isPdfAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = isWelsh)
+    arePdfsAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = isWelsh)
 
   def isCertificatePdfAvailable(saoSubscriptionId: String, certificateReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    isPdfAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = isWelsh)
+    arePdfsAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = isWelsh)
 
   def downloadSubmissionPdf(
       saoSubscriptionId: String,
@@ -67,7 +67,7 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
         }
     }
 
-  private def isPdfAvailable(
+  private def arePdfsAvailable(
       saoSubscriptionId: String,
       reference: String,
       documentType: SubmissionDocumentType,
