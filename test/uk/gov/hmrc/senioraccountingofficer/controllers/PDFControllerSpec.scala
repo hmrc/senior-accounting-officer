@@ -160,7 +160,7 @@ class PDFControllerSpec
         status(result) mustBe OK
       }
 
-      "return 200 when the English and Welsh notification PDF is available - Welsh" in {
+      "return 200 when the English and Welsh notification PDFs are available - Welsh" in {
         when(
           mockObjectStoreService.isNotificationPdfAvailable(
             eqTo(saoSubscriptionId),

@@ -66,6 +66,10 @@ pdf.certificate.unqualifiedCertificates.financialYearEnd = Financial year end
 
 notification.pdf.logo.text = Senior Accounting Officer notification and certificate
 
+notification.pdf.meta.author = HMRC forms service
+notification.pdf.meta.subject = SAO notification submission record
+notification.pdf.meta.creator = HMRC forms service
+
 notification.pdf.page = Page
 notification.pdf.page.of = of
 notification.pdf.page.continued = continued
