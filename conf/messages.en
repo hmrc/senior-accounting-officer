@@ -1,3 +1,7 @@
+pdf.certificate.pageCounter.page = Page
+pdf.certificate.pageCounter.of = of
+pdf.certificate.pageCounter.continued = continued
+
 pdf.certificate.title = Senior Accounting Officer Certificate submission record
 
 pdf.certificate.metadata.author = HMRC forms service
@@ -44,6 +48,8 @@ pdf.certificate.additionalInformation.notProvided = Not provided
 
 pdf.certificate.qualifiedCertificates.subheading = Companies with a qualified certificate
 pdf.certificate.qualifiedCertificates.notProvided = Not provided
+pdf.certificate.qualifiedCertificates.companySingular = company
+pdf.certificate.qualifiedCertificates.companyPlural = companies
 pdf.certificate.qualifiedCertificates.certificationFormat = In accordance with paragraph 2, Schedule 46 of the Finance Act 2009, I {0}, the Senior Accounting Officer, hereby certify that {1} {2} did not have appropriate tax accounting arrangements.
 pdf.certificate.qualifiedCertificates.companyName = Company name
 pdf.certificate.qualifiedCertificates.crn = CRN
@@ -56,6 +62,8 @@ pdf.certificate.qualifiedCertificates.additionalInformation = Explain why the ce
 
 pdf.certificate.unqualifiedCertificates.subheading = Companies with an unqualified certificate
 pdf.certificate.unqualifiedCertificates.notProvided = Not provided
+pdf.certificate.unqualifiedCertificates.companySingular = company
+pdf.certificate.unqualifiedCertificates.companyPlural = companies
 pdf.certificate.unqualifiedCertificates.certificationFormat = In accordance with Paragraph 2, Schedule 46 of the Finance Act 2009, I {0}, the Senior Accounting Officer hereby certify that {1} {2} had appropriate tax accounting arrangements throughout the year.
 pdf.certificate.unqualifiedCertificates.companyName = Company name
 pdf.certificate.unqualifiedCertificates.crn = CRN
