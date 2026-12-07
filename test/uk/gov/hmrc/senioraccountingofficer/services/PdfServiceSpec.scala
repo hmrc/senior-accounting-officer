@@ -103,7 +103,7 @@ class PdfServiceSpec
       when(mockCertificatePdfTemplate.toString).thenReturn(txt)
       when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 
-      val res = service.generateCertificatePdf(certificate)
+      val res = service.generateCertificatePdf(certificate, isWelsh = true)
       verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
       res mustBe a[Source[ByteString, ?]]
     }

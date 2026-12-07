@@ -259,7 +259,8 @@ class SubmissionOperations @Inject() (
             required(data.subscription, "subscription"),
             required(data.reference, "reference"),
             required(data.submittedAt, "submittedAt")
-          )
+          ),
+          isWelsh = false
         )
     }
 
@@ -273,6 +274,18 @@ class SubmissionOperations @Inject() (
               required(data.reference, "reference"),
               required(data.submittedAt, "submittedAt"),
               required(data.notification, "notification")
+            ),
+            isWelsh = true
+          )
+        )
+      case (Certificate, true) =>
+        Some(
+          pdf.generateCertificatePdf(
+            required(data.certificate, "certificate").toPdfCertificate(
+              data.subscriptionId,
+              required(data.subscription, "subscription"),
+              required(data.reference, "reference"),
+              required(data.submittedAt, "submittedAt")
             ),
             isWelsh = true
           )
