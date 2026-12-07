@@ -514,7 +514,7 @@ object CertificatePdfTemplateViewSpec {
   val pageTitle                       = "Senior Accounting Officer Certificate submission record"
   val metaTags: Seq[(String, String)] = Seq(
     ("author", "HMRC forms service"),
-    ("subject", "SAO notification submission record"),
+    ("subject", "SAO certificate submission record"),
     ("Creator", "HMRC forms service")
   )
   val subheadings: Seq[String] =
