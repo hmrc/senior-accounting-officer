@@ -32,9 +32,9 @@ notification.pdf.additionalInformation.h2 = Gwybodaeth ychwanegol am eich hysbys
 notification.pdf.notProvided = Heb roi un
 
 notification.pdf.companiesList.h2 = Cwmnïau yn eich hysbysiad
-notification.pdf.companiesList.paragraph = Mae’r rhestr hon yn dod o’ch templed cyflwyno. Mae’n dangos bod {1} yn gyfrifol am {0} o gwmnïau yn y flwyddyn ariannol.
-notification.pdf.companiesList.company =
-notification.pdf.companiesList.plural =
+notification.pdf.companiesList.paragraph = Mae’r rhestr hon yn dod o’ch templed cyflwyno. Mae’n dangos bod {1} yn gyfrifol am {0} {2} yn y flwyddyn ariannol.
+notification.pdf.companiesList.company = cwmni
+notification.pdf.companiesList.plural = o gwmnïau
 notification.pdf.companiesList.companyName = Enw’r cwmni
 notification.pdf.companiesList.crn = CRN
 notification.pdf.companiesList.utr = UTR
