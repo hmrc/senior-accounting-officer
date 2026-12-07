@@ -5,7 +5,7 @@ pdf.certificate.pageCounter.continued = continued
 pdf.certificate.title = Senior Accounting Officer Certificate submission record
 
 pdf.certificate.metadata.author = HMRC forms service
-pdf.certificate.metadata.subject = SAO notification submission record
+pdf.certificate.metadata.subject = SAO certificate submission record
 pdf.certificate.metadata.creator = HMRC forms service
 
 pdf.certificate.logoText = Senior Accounting Officer notification and certificate
