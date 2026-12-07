@@ -57,7 +57,8 @@ class CertificateService @Inject() (
   def postCertificate(
       subscriptionId: String,
       request: CertificateRequest,
-      auditTags: AuditTags = AuditTags.missing(path = "/senior-accounting-officer/certificate")
+      auditTags: AuditTags = AuditTags.missing(path = "/senior-accounting-officer/certificate"),
+      isWelsh: Boolean
   )(using
       hc: HeaderCarrier
   ): Future[PostCertificateResponse] = {
@@ -85,7 +86,8 @@ class CertificateService @Inject() (
         dpsResult.certificateRef,
         submissionDateTime,
         request,
-        customerId
+        customerId,
+        isWelsh
       )
     } yield Success(certificateReference = dpsResult.certificateRef)
   }.merge
@@ -221,7 +223,8 @@ class CertificateService @Inject() (
       certificateReference: String,
       submissionDateTime: LocalDateTime,
       request: CertificateRequest,
-      customerId: Option[String]
+      customerId: Option[String],
+      isWelsh: Boolean
   )(using
       HeaderCarrier
   ) =
@@ -230,7 +233,8 @@ class CertificateService @Inject() (
         DocumentumPackageContext
           .certificate(certificateReference, subscriptionId, dpsSubscription.nominatedCompany, customerId),
         pdfService.generateCertificatePdf(
-          request.toPdfCertificate(subscriptionId, dpsSubscription, certificateReference, submissionDateTime)
+          request.toPdfCertificate(subscriptionId, dpsSubscription, certificateReference, submissionDateTime),
+          isWelsh
         )
       )
     )

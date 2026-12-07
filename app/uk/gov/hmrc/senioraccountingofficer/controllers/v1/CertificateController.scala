@@ -32,6 +32,7 @@ import uk.gov.hmrc.senioraccountingofficer.services.v1.CertificateService.PostCe
 import scala.concurrent.ExecutionContext
 
 import javax.inject.Inject
+import play.api.i18n.I18nSupport
 
 class CertificateController @Inject() (
     cc: ControllerComponents,
@@ -40,16 +41,20 @@ class CertificateController @Inject() (
     ensureCorrelationId: EnsureCorrelationIdAction
 )(using ExecutionContext)
     extends BaseController(cc)
-    with Logging {
+    with Logging
+    with I18nSupport {
 
   def postCertificate(): Action[String] = (identify andThen ensureCorrelationId).async(parse.tolerantText) {
     implicit request =>
+      val isWelsh = request.lang.code == "cy"
+
       ValidateRequest.as[CertificateRequest] { certificateRequest =>
         certificateService
           .postCertificate(
             subscriptionId = request.saoSubscriptionId,
             request = certificateRequest,
-            auditTags = AuditTags.from(path = request.path, hc = hc)
+            auditTags = AuditTags.from(path = request.path, hc = hc),
+            isWelsh = isWelsh
           )
           .map {
             case Success(certificateRef) =>

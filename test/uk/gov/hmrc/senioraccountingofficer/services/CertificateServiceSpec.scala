@@ -168,7 +168,7 @@ class CertificateServiceSpec
   }
 
   def configurePdfGeneration(): Unit = {
-    when(mockPdfService.generateCertificatePdf(any())).thenReturn(objectStoreFileContent)
+    when(mockPdfService.generateCertificatePdf(any(), any())).thenReturn(objectStoreFileContent)
   }
 
   "postCertificate" - {
@@ -181,7 +181,7 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(
             mockCrmmConnector,
@@ -194,7 +194,7 @@ class CertificateServiceSpec
         "Unparsable response; Return malformed response error" in {
           configureSubscriptionResponse(OK, "{")
 
-          val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           result mustBe MalformedResponse(Subscription)
         }
@@ -203,7 +203,7 @@ class CertificateServiceSpec
       "400 Bad Request; Return misalignment error" in {
         configureSubscriptionResponse(BAD_REQUEST)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(Subscription)
       }
@@ -211,7 +211,7 @@ class CertificateServiceSpec
       "401 Unauthorized; Return downstream unauthorised error" in {
         configureSubscriptionResponse(UNAUTHORIZED)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamUnauthorised(Subscription)
       }
@@ -219,7 +219,7 @@ class CertificateServiceSpec
       "403 Forbidden; Return downstream forbidden error" in {
         configureSubscriptionResponse(FORBIDDEN)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamForbidden(Subscription)
       }
@@ -227,7 +227,7 @@ class CertificateServiceSpec
       "500 Internal Server Error; Return \"downstream service error\" error" in {
         configureSubscriptionResponse(500)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceError(Subscription)
       }
@@ -235,7 +235,7 @@ class CertificateServiceSpec
       "503 Service Unavailable; Return downstream service unavailable error" in {
         configureSubscriptionResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceUnavailable(Subscription)
       }
@@ -243,7 +243,7 @@ class CertificateServiceSpec
       "an unknown response code; Return unknown failure error" in {
         configureSubscriptionResponse(618)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe UnknownFailure(Subscription, 618)
       }
@@ -268,7 +268,7 @@ class CertificateServiceSpec
             configurePdfGeneration()
             configureDocumentumPackageService()
 
-            service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+            service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
             verify(
               mockCertificateDpsConnector,
@@ -304,7 +304,7 @@ class CertificateServiceSpec
             configurePdfGeneration()
             configureDocumentumPackageService()
 
-            service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+            service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
             verify(
               mockCertificateDpsConnector,
@@ -332,7 +332,7 @@ class CertificateServiceSpec
             "{"
           )
 
-          val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           result mustBe MalformedResponse(CRMM)
         }
@@ -342,7 +342,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(BAD_REQUEST)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(CRMM)
       }
@@ -351,7 +351,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(UNAUTHORIZED)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamUnauthorised(CRMM)
       }
@@ -360,7 +360,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(FORBIDDEN)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamForbidden(CRMM)
       }
@@ -369,7 +369,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(NOT_FOUND)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(CRMM)
       }
@@ -378,7 +378,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(500)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceError(CRMM)
       }
@@ -387,7 +387,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceUnavailable(CRMM)
       }
@@ -396,7 +396,7 @@ class CertificateServiceSpec
         configureSubscriptionResponse(OK)
         configureCrmmResponse(618)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe UnknownFailure(CRMM, 618)
       }
@@ -411,7 +411,7 @@ class CertificateServiceSpec
           when(mockAuditSender.certificate(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.failed(new IllegalStateException("audit unavailable")))
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest).failed.futureValue.getMessage mustBe
+          service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).failed.futureValue.getMessage mustBe
             "audit unavailable"
           verify(mockCertificateDpsConnector).postCertificate(any(), any())(using any())
           verifyNoInteractions(mockEmailService, mockDocumentumPackageService)
@@ -424,7 +424,7 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockAuditSender).certificate(
             meq(exampleSubscriptionId),
@@ -478,7 +478,7 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockEmailService, Times(1)).sendSubmitterSaoCertificateEmail(
             email = expectedSaoEmail,
@@ -521,7 +521,7 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest.copy(submitterName = None)).futureValue
+          service.postCertificate(exampleSubscriptionId, incomingRequest.copy(submitterName = None), isWelsh = true).futureValue
 
           verify(mockEmailService, Times(1)).sendSaoCertificateEmail(
             expectedSaoEmail,
@@ -546,7 +546,7 @@ class CertificateServiceSpec
           configureCrmmResponse()
           configureDpsResponse(CREATED, "{")
 
-          val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
           verify(mockEmailService, Times(0)).sendSubmitterCertificateEmail(any(), any(), any(), any(), any())(using
             any()
@@ -564,7 +564,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(BAD_REQUEST)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe Misalignment(DPS)
       }
@@ -574,7 +574,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(UNAUTHORIZED)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamUnauthorised(DPS)
       }
@@ -584,7 +584,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(FORBIDDEN)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamForbidden(DPS)
       }
@@ -594,7 +594,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(INTERNAL_SERVER_ERROR)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceError(DPS)
       }
@@ -604,7 +604,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(SERVICE_UNAVAILABLE)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe DownstreamServiceUnavailable(DPS)
       }
@@ -614,7 +614,7 @@ class CertificateServiceSpec
         configureCrmmResponse()
         configureDpsResponse(618)
 
-        val result = service.postCertificate(exampleSubscriptionId, incomingRequest).futureValue
+        val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
 
         result mustBe UnknownFailure(DPS, 618)
       }

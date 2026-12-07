@@ -51,13 +51,7 @@ class PdfService @Inject() (
     openHtmlToPdfService.builderFor(html).asSource
   }
 
-  def generateCertificatePdf(
-      certificate: Certificate
-  ): Source[ByteString, ?] = {
-
-    // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket
-    val isWelsh = false
-
+  def generateCertificatePdf(certificate: Certificate, isWelsh: Boolean): Source[ByteString, ?] = {
     given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
 
     val html = certificatePdfTemplate(certificate).toString
