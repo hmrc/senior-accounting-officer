@@ -75,7 +75,7 @@ pdf.certificate.unqualifiedCertificates.financialYearEnd = Dyddiad dod i ben y f
 notification.pdf.logo.text = Hysbysiad a thystysgrif Uwch-swyddog Cyfrifyddu
 
 notification.pdf.meta.author = HMRC forms service
-notification.pdf.meta.subject = SAO notification submission record
+notification.pdf.meta.subject = SAO Cofnod o gyflwyno hysbysiad
 notification.pdf.meta.creator = HMRC forms service
 
 notification.pdf.page = Tudalen
