@@ -47,16 +47,18 @@ class DocumentumPackageService @Inject() (
 
   def packageAndSubmit(
       context: DocumentumPackageContext,
-      pdfSource: Source[ByteString, ?]
+      pdfSource: Source[ByteString, ?],
+      isWelsh: Boolean
   )(using HeaderCarrier): Future[DocumentumPackageResult] = {
+    val languageSuffix       = if isWelsh then "_cy" else ""
     val submissionDateTime   = LocalDateTime.now(ZoneOffset.UTC)
     val submissionDate       = submissionDateTime.toLocalDate
     val documentBaseFileName = documentBaseFileNameFor(context, submissionDate)
     val pdfFileName          = s"$documentBaseFileName.pdf"
     val metadataXmlName      =
       s"$documentBaseFileName-${submissionDate.format(DateTimeFormatter.BASIC_ISO_DATE)}-metadata.xml"
-    val zipFileName      = s"$documentBaseFileName.zip"
-    val stagedPdfPath    = stagedPdfObjectStorePath(context)
+    val zipFileName      = s"$documentBaseFileName$languageSuffix.zip"
+    val stagedPdfPath    = stagedPdfObjectStorePath(context, languageSuffix)
     val zipPath          = zipObjectStorePath(context.submissionId, zipFileName)
     val reconciliationId =
       s"$documentBaseFileName-${submissionDateTime.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))}"
@@ -162,10 +164,10 @@ class DocumentumPackageService @Inject() (
   private def documentBaseFileNameFor(context: DocumentumPackageContext, submissionDate: LocalDate): String =
     s"${submissionDate.format(DateTimeFormatter.BASIC_ISO_DATE)}_${context.submissionId}_SAO_${context.submissionType.documentumName}_OFFICIAL_SENSITIVE"
 
-  private def stagedPdfObjectStorePath(context: DocumentumPackageContext): Path.File =
+  private def stagedPdfObjectStorePath(context: DocumentumPackageContext, languageSuffix: String): Path.File =
     Path
       .Directory(s"/senior-accounting-officer/${SubscriptionIdHash.hex(context.saoSubscriptionId)}/")
-      .file(s"${context.submissionId}_SAO_${context.submissionType.documentumName}.pdf")
+      .file(s"${context.submissionId}_SAO_${context.submissionType.documentumName}$languageSuffix.pdf")
 
   private def zipObjectStorePath(submissionId: String, fileName: String): Path.File =
     Path.Directory(s"/sdes/$submissionId/").file(fileName)

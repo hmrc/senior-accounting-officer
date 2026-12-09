@@ -197,7 +197,8 @@ class NotificationService @Inject() (
             request
           ),
           isWelsh
-        )
+        ),
+        isWelsh
       )
     )
 }

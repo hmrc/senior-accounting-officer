@@ -163,7 +163,7 @@ class NotificationServiceSpec
   }
 
   def configureDocumentumPackageService(): Unit = {
-    when(mockDocumentumPackageService.packageAndSubmit(any(), any())(using any()))
+    when(mockDocumentumPackageService.packageAndSubmit(any(), any(), any())(using any()))
       .thenReturn(Future.successful(DocumentumPackageResult(packageAvailable = true, Some(exampleZipFilename))))
   }
 
@@ -454,7 +454,8 @@ class NotificationServiceSpec
                     incomingRequest
                   )
               ),
-              meq(objectStoreFileContent)
+              meq(objectStoreFileContent),
+              meq(true)
             )(using any())
         }
 
