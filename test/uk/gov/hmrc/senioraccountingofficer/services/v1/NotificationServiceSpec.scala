@@ -174,7 +174,44 @@ class NotificationServiceSpec
   "postNotification" - {
     "DPS get subscription endpoint response is" - {
       "200 OK" - {
-        "Parseable response; Continue down happy path" in {
+        "Parseable response; Continue down happy path - English" in {
+          configureSubscriptionResponse()
+          configureCrmmResponse()
+          configureDpsResponse()
+          configurePdfGeneration()
+          configureDocumentumPackageService()
+
+          service.postNotification(exampleSubscriptionId, incomingRequest, isWelsh = false).futureValue
+
+          verify(mockEmailService, Times(1)).sendNotificationEmail(
+            exampleContacts,
+            exampleNominatedCompany.name,
+            exampleNotificationReference
+          )
+          verify(
+            mockCrmmConnector,
+            Times(1)
+          ).retrieveCustomer(meq(RetrieveCustomerRequest(Some(nominatedCompanyCrn), Some(nominatedCompanyUtr))))(using
+            any()
+          )
+          verify(mockDocumentumPackageService, times(1))
+            .packageAndSubmit(
+              meq(
+                DocumentumPackageContext
+                  .notification(
+                    exampleNotificationReference,
+                    Some(exampleCustomerId),
+                    exampleSubscriptionId,
+                    exampleNominatedCompany,
+                    incomingRequest
+                  )
+              ),
+              meq(objectStoreFileContent),
+              any()
+            )(using any())
+        }
+
+        "Parseable response; Continue down happy path - Welsh" in {
           configureSubscriptionResponse()
           configureCrmmResponse()
           configureDpsResponse()
@@ -194,6 +231,21 @@ class NotificationServiceSpec
           ).retrieveCustomer(meq(RetrieveCustomerRequest(Some(nominatedCompanyCrn), Some(nominatedCompanyUtr))))(using
             any()
           )
+          verify(mockDocumentumPackageService, times(2))
+            .packageAndSubmit(
+              meq(
+                DocumentumPackageContext
+                  .notification(
+                    exampleNotificationReference,
+                    Some(exampleCustomerId),
+                    exampleSubscriptionId,
+                    exampleNominatedCompany,
+                    incomingRequest
+                  )
+              ),
+              meq(objectStoreFileContent),
+              any()
+            )(using any())
         }
 
         "Unparsable response; Return malformed response error" in {

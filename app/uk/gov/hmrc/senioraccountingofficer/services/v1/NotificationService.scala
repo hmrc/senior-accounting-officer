@@ -84,15 +84,29 @@ class NotificationService @Inject() (
           dpsResult.notificationRef
         )
       )
-      documentPackage <- packageAndSubmitDocumentumFile(
+      _ <- packageAndSubmitDocumentumFile(
         subscriptionId,
         customerId,
         dpsSubscription,
         dpsResult.notificationRef,
         submissionDateTime,
         request,
-        isWelsh
+        isWelsh = false
       )
+      _ <- if (isWelsh) {
+        packageAndSubmitDocumentumFile(
+          subscriptionId,
+          customerId,
+          dpsSubscription,
+          dpsResult.notificationRef,
+          submissionDateTime,
+          request,
+          isWelsh = true
+        ).map(_ => ())
+      } else {
+        EitherT.rightT[Future, PostNotificationResponse & Failure](())
+      }
+
     } yield Success(
       notificationReference = dpsResult.notificationRef
     )
