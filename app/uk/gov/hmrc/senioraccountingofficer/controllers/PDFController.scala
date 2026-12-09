@@ -24,6 +24,7 @@ import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{
   EnsureSaoSubscriptionIdAction,
   IdentifierAction
 }
+import uk.gov.hmrc.senioraccountingofficer.models.pdfs.DocumentLanguage
 import uk.gov.hmrc.senioraccountingofficer.repositories.submission.SubmissionStateRepository
 import uk.gov.hmrc.senioraccountingofficer.services.ObjectStoreService
 import uk.gov.hmrc.senioraccountingofficer.services.SubmissionDocumentType.{Certificate, Notification}
@@ -68,11 +69,13 @@ class PDFController @Inject() (
           }
     }
 
-  def pdfStatusNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
+  def pdfStatusNotification(
+      saoSubscriptionId: String,
+      notificationReference: String,
+      isWelsh: Boolean
+  ): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val isWelsh = req.lang.code == "cy"
-
         val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh = isWelsh)
         result.map {
           case true  => Ok
@@ -83,7 +86,7 @@ class PDFController @Inject() (
   def getPDFNotification(saoSubscriptionId: String, notificationReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val isWelsh = req.lang.code == "cy"
+        val isWelsh = req.lang.code == DocumentLanguage.Welsh.code
 
         objectStore
           .downloadSubmissionPdf(saoSubscriptionId, notificationReference, Notification, isWelsh)

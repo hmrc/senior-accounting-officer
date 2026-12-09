@@ -25,7 +25,7 @@ import play.api.libs.json.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.objectstore.client.play.Implicits.*
 import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
-import uk.gov.hmrc.objectstore.client.{Path, RetentionPeriod}
+import uk.gov.hmrc.objectstore.client.{ObjectSummaryWithMd5, Path, RetentionPeriod}
 import uk.gov.hmrc.senioraccountingofficer.connectors.*
 import uk.gov.hmrc.senioraccountingofficer.models.*
 import uk.gov.hmrc.senioraccountingofficer.models.crmm.{RetrieveCustomerRequest, RetrieveCustomerResponse}
@@ -172,9 +172,9 @@ class SubmissionOperations @Inject() (
     }
     for {
       storedPdfs      <- storedPdf(data)
-      preparedEnglish <- packages.preparePackage(context, storedPdfs.englishPDF, submittedAt)
+      preparedEnglish <- packages.preparePackage(context, storedPdfs.englishPDF, submittedAt, isWelsh = false)
       preparedWelsh   <- storedPdfs.welshPDF match {
-        case Some(pdf) => packages.preparePackage(context, pdf, submittedAt).map(Some(_))
+        case Some(pdf) => packages.preparePackage(context, pdf, submittedAt, isWelsh = true).map(Some(_))
         case None      => Future.successful(None)
       }
     } yield {
@@ -237,7 +237,9 @@ class SubmissionOperations @Inject() (
       if isWelsh then "_cy" else ""
     )
 
-  private def uploadPdf(data: SubmissionData)(using HeaderCarrier): Future[Unit] = {
+  private def uploadPdf(
+      data: SubmissionData
+  )(using HeaderCarrier): Future[(ObjectSummaryWithMd5, Option[ObjectSummaryWithMd5])] = {
     val sourceEnglish = data.kind match {
       case Notification =>
         pdf.generateNotificationPdf(
@@ -278,17 +280,7 @@ class SubmissionOperations @Inject() (
       case _ => None
     }
 
-    sourceWelsh.foreach { source =>
-      objectStore.putObject(
-        path = pdfPath(data, isWelsh = true),
-        content = source,
-        retentionPeriod = RetentionPeriod.OneWeek,
-        contentType = Some("application/pdf"),
-        owner = owner
-      )
-    }
-
-    objectStore
+    val englishUpload = objectStore
       .putObject(
         path = pdfPath(data, isWelsh = false),
         content = sourceEnglish,
@@ -296,7 +288,27 @@ class SubmissionOperations @Inject() (
         contentType = Some("application/pdf"),
         owner = owner
       )
-      .map(_ => ())
+
+    val welshUpload =
+      sourceWelsh match {
+        case Some(welsh) =>
+          objectStore
+            .putObject(
+              path = pdfPath(data, isWelsh = true),
+              content = welsh,
+              retentionPeriod = RetentionPeriod.OneWeek,
+              contentType = Some("application/pdf"),
+              owner = owner
+            )
+            .map(Some(_))
+
+        case None => Future.successful(None)
+      }
+
+    for {
+      englishDocument <- englishUpload
+      welshDocument   <- welshUpload
+    } yield (englishDocument, welshDocument)
   }
 
   private def storedPdf(

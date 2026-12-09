@@ -148,7 +148,7 @@ class PDFControllerSpec
         val request = FakeRequest(
           "HEAD",
           routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference)
+            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = false)
             .url
         )
           .withHeaders(
@@ -172,7 +172,7 @@ class PDFControllerSpec
         val request = FakeRequest(
           "HEAD",
           routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference)
+            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = true)
             .url
         )
           .withHeaders(
@@ -197,7 +197,7 @@ class PDFControllerSpec
         val request = FakeRequest(
           "HEAD",
           routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference)
+            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = false)
             .url
         )
           .withHeaders(
@@ -221,7 +221,7 @@ class PDFControllerSpec
         val request = FakeRequest(
           "HEAD",
           routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference)
+            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = true)
             .url
         )
           .withHeaders(

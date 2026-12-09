@@ -291,6 +291,104 @@ class SubmissionOrchestrationISpec
       verify(mockSubmissionOperations, times(3)).execute(any())(using any())
     }
 
+    "return PermanentlyFailed for the initial replay filter due to no submission" in {
+      clock.set(Instant.parse("2030-07-01T10:59:00Z"))
+      val submission = command(NotifySdes, isWelsh = false).copy(data = data(isWelsh = false))
+
+      seed(submission)
+      doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
+        .when(mockSubmissionOperations)
+        .execute(any())(using any())
+      run(NotifySdes)
+      val replayWorker = workerWithConfig(
+        Configuration(
+          "work-items.replay.sdes-replay-orchestration-ids" -> Seq(submission.data.orchestrationId),
+          "work-items.replay.replay-time" -> "11:00:00",
+          "work-items.replay.time-zone" -> "UTC"
+        )
+      )
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      clock.advance(60)
+      replayWorker.maintain().futureValue
+      doAnswer { invocation =>
+        Future.successful(invocation.getArgument[SubmissionCommand](0).copy(operationFinished = true))
+      }.when(mockSubmissionOperations).execute(any())(using any())
+      run(NotifySdes)
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      entries(SubmitDps) mustBe empty
+      entries(SendEmail) mustBe empty
+      entries(PackageDocumentum) mustBe empty
+    }
+
+    "return PermanentlyFailed for the initial replay filter due to having isWelsh false with an existing preparedWelsh submission" in {
+      clock.set(Instant.parse("2030-07-01T10:59:00Z"))
+      val submission = command(NotifySdes, isWelsh = false)
+        .copy(data = data(isWelsh = false)
+          .copy(preparedWelsh = Some(preparedSdesSubmission)))
+      seed(submission)
+      doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
+        .when(mockSubmissionOperations)
+        .execute(any())(using any())
+      run(NotifySdes)
+      val replayWorker = workerWithConfig(
+        Configuration(
+          "work-items.replay.sdes-replay-orchestration-ids" -> Seq(submission.data.orchestrationId),
+          "work-items.replay.replay-time" -> "11:00:00",
+          "work-items.replay.time-zone" -> "UTC"
+        )
+      )
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      clock.advance(60)
+      replayWorker.maintain().futureValue
+      doAnswer { invocation =>
+        Future.successful(invocation.getArgument[SubmissionCommand](0).copy(operationFinished = true))
+      }.when(mockSubmissionOperations).execute(any())(using any())
+      run(NotifySdes)
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      entries(SubmitDps) mustBe empty
+      entries(SendEmail) mustBe empty
+      entries(PackageDocumentum) mustBe empty
+    }
+
+    "return PermanentlyFailed for the initial replay filter due to having isWelsh true with no preparedWelsh submission" in {
+      clock.set(Instant.parse("2030-07-01T10:59:00Z"))
+      val submission = command(NotifySdes, isWelsh = true)
+        .copy(data = data(isWelsh = true)
+          .copy(preparedEnglish = Some(preparedSdesSubmission)))
+      seed(submission)
+      doReturn(Future.failed(SubmissionFailures.response(FORBIDDEN)))
+        .when(mockSubmissionOperations)
+        .execute(any())(using any())
+      run(NotifySdes)
+      val replayWorker = workerWithConfig(
+        Configuration(
+          "work-items.replay.sdes-replay-orchestration-ids" -> Seq(submission.data.orchestrationId),
+          "work-items.replay.replay-time" -> "11:00:00",
+          "work-items.replay.time-zone" -> "UTC"
+        )
+      )
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      clock.advance(60)
+      replayWorker.maintain().futureValue
+      doAnswer { invocation =>
+        Future.successful(invocation.getArgument[SubmissionCommand](0).copy(operationFinished = true))
+      }.when(mockSubmissionOperations).execute(any())(using any())
+      run(NotifySdes)
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      replayWorker.maintain().futureValue
+      entries(NotifySdes).head.status mustBe ProcessingStatus.PermanentlyFailed
+      entries(SubmitDps) mustBe empty
+      entries(SendEmail) mustBe empty
+      entries(PackageDocumentum) mustBe empty
+    }
+
     "replay a configured failure at the configured UTC time and complete successfully - English" in {
       clock.set(Instant.parse("2030-07-01T10:59:00Z"))
       val submission = command(NotifySdes, isWelsh = false)

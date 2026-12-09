@@ -391,7 +391,7 @@ class SubmissionOperationsSpec
           )
             .thenReturn(Future.successful(ObjectSummaryWithMd5(path, 3, Md5Hash("hash"), replayRequestedAt)))
           val rebuilt = preparedSdesSubmission.copy(checksum = "new-checksum", contentLength = 200L)
-          when(mockDocumentumPackageService.preparePackage(any(), any(), any())(using any()))
+          when(mockDocumentumPackageService.preparePackage(any(), any(), any(), any())(using any()))
             .thenReturn(Future.successful(rebuilt))
           when(mockSdesConnector.notifyFileReady(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.successful(HttpResponse(ACCEPTED)))
@@ -472,7 +472,7 @@ class SubmissionOperationsSpec
           )
             .thenReturn(Future.successful(ObjectSummaryWithMd5(path, 3, Md5Hash("hash"), replayRequestedAt)))
           val rebuilt = preparedSdesSubmission.copy(checksum = "new-checksum", contentLength = 200L)
-          when(mockDocumentumPackageService.preparePackage(any(), any(), any())(using any()))
+          when(mockDocumentumPackageService.preparePackage(any(), any(), any(), any())(using any()))
             .thenReturn(Future.successful(rebuilt))
           when(mockSdesConnector.notifyFileReady(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.successful(HttpResponse(ACCEPTED)))
@@ -552,7 +552,7 @@ class SubmissionOperationsSpec
         checksum = "md5",
         contentLength = 100
       )
-      when(mockDocumentumPackageService.preparePackage(any(), any(), any())(using any()))
+      when(mockDocumentumPackageService.preparePackage(any(), any(), any(), any())(using any()))
         .thenReturn(Future.successful(prepared))
       val result = operations.execute(command(PackageDocumentum, isWelsh = true)).futureValue
       result.data.preparedEnglish mustBe Some(prepared)

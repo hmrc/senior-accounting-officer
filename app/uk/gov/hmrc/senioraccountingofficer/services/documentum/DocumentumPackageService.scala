@@ -47,14 +47,17 @@ class DocumentumPackageService @Inject() (
   def preparePackage(
       context: DocumentumPackageContext,
       pdfSource: Source[ByteString, ?],
-      submissionDateTime: LocalDateTime
+      submissionDateTime: LocalDateTime,
+      isWelsh: Boolean
   )(using HeaderCarrier): Future[PreparedSdesSubmission] = {
+
+    val languageSuffix       = if isWelsh then "_cy" else ""
     val submissionDate       = submissionDateTime.toLocalDate
     val documentBaseFileName = documentBaseFileNameFor(context, submissionDate)
     val pdfFileName          = s"$documentBaseFileName.pdf"
     val metadataXmlName      =
       s"$documentBaseFileName-${submissionDate.format(DateTimeFormatter.BASIC_ISO_DATE)}-metadata.xml"
-    val zipFileName      = s"$documentBaseFileName.zip"
+    val zipFileName      = s"$documentBaseFileName$languageSuffix.zip"
     val zipPath          = zipObjectStorePath(context.submissionId, zipFileName)
     val reconciliationId =
       s"$documentBaseFileName-${submissionDateTime.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))}"

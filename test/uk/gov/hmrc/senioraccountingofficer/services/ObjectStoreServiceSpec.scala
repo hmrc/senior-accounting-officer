@@ -131,38 +131,6 @@ class ObjectStoreServiceSpec
       result.futureValue mustBe false
     }
 
-    "when only Welsh pdfs are found in object store with a pdf must return false - Welsh" in {
-      when(
-        mockObjectStoreClient.listObjects(
-          path = any(),
-          owner = any()
-        )(using
-          any()
-        )
-      )
-        .thenReturn(
-          Future.successful(
-            ObjectListing(
-              List(
-                ObjectSummary(
-                  Path
-                    .File(
-                      Path.Directory(s"senior-accounting-officer/$notificationReference"),
-                      s"${notificationReference}_SAO_Notification_cy.pdf"
-                    ),
-                  0,
-                  Instant.now()
-                )
-              )
-            )
-          )
-        )
-
-      val result = SUT.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh = true)
-
-      result.futureValue mustBe false
-    }
-
     "when only English pdfs are found in object store with a pdf must return false - Welsh" in {
       when(
         mockObjectStoreClient.listObjects(
@@ -227,7 +195,7 @@ class ObjectStoreServiceSpec
       result.futureValue mustBe true
     }
 
-    "when Welsh & English pdf objects are found in object store with a pdf must return true - Welsh" in {
+    "when a Welsh pdf is found in object store return true - Welsh" in {
       when(
         mockObjectStoreClient.listObjects(
           path = any(),

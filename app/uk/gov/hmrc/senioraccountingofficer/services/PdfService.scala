@@ -23,6 +23,7 @@ import org.apache.pekko.util.ByteString
 import play.api.Logger
 import play.api.i18n.{Lang, Messages, MessagesApi}
 import uk.gov.hmrc.senioraccountingofficer.models.dps.NominatedCompany
+import uk.gov.hmrc.senioraccountingofficer.models.pdfs.DocumentLanguage
 import uk.gov.hmrc.senioraccountingofficer.models.requests.{CompanyStatus, CompanyType}
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.*
 import uk.gov.hmrc.senioraccountingofficer.utils.OpenHtmlToPdfService
@@ -45,7 +46,8 @@ class PdfService @Inject() (
 )(implicit val ec: ExecutionContext, actorSystem: ActorSystem) {
 
   def generateNotificationPdf(notification: Notification, isWelsh: Boolean): Source[ByteString, ?] = {
-    given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
+    given Messages =
+      messagesApi.preferred(Seq(Lang(if isWelsh then DocumentLanguage.Welsh.code else DocumentLanguage.English.code)))
 
     val html = notificationPdfTemplate(notification).toString
     openHtmlToPdfService.builderFor(html).asSource
@@ -58,7 +60,8 @@ class PdfService @Inject() (
     // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket
     val isWelsh = false
 
-    given Messages = messagesApi.preferred(Seq(Lang(if isWelsh then "cy" else "en")))
+    given Messages =
+      messagesApi.preferred(Seq(Lang(if isWelsh then DocumentLanguage.Welsh.code else DocumentLanguage.English.code)))
 
     val html = certificatePdfTemplate(certificate).toString
     openHtmlToPdfService.builderFor(html).asSource

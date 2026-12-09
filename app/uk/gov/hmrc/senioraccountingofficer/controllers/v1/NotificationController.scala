@@ -25,6 +25,7 @@ import uk.gov.hmrc.senioraccountingofficer.controllers.{BaseController, Validate
 import uk.gov.hmrc.senioraccountingofficer.models.ApiError
 import uk.gov.hmrc.senioraccountingofficer.models.ApiError.*
 import uk.gov.hmrc.senioraccountingofficer.models.notification.*
+import uk.gov.hmrc.senioraccountingofficer.models.pdfs.DocumentLanguage
 import uk.gov.hmrc.senioraccountingofficer.models.requests.NotificationRequest
 import uk.gov.hmrc.senioraccountingofficer.models.submission.AuditTags
 import uk.gov.hmrc.senioraccountingofficer.services.v1.NotificationService
@@ -46,7 +47,7 @@ class NotificationController @Inject() (
 
   def postNotification(): Action[String] = (identify andThen ensureCorrelationId).async(parse.tolerantText) {
     implicit request =>
-      val isWelsh = request.lang.code == "cy"
+      val isWelsh = request.lang.code == DocumentLanguage.Welsh.code
 
       ValidateRequest.as[NotificationRequest] { notificationRequest =>
         notificationService

@@ -37,12 +37,12 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
   def isNotificationPdfAvailable(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    arePdfsAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = isWelsh)
+    isPdfAvailable(saoSubscriptionId, notificationReference, SubmissionDocumentType.Notification, isWelsh = isWelsh)
 
   def isCertificatePdfAvailable(saoSubscriptionId: String, certificateReference: String, isWelsh: Boolean)(using
       hc: HeaderCarrier
   ): Future[Boolean] =
-    arePdfsAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = isWelsh)
+    isPdfAvailable(saoSubscriptionId, certificateReference, SubmissionDocumentType.Certificate, isWelsh = isWelsh)
 
   def downloadSubmissionPdf(
       saoSubscriptionId: String,
@@ -67,7 +67,7 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
         }
     }
 
-  private def arePdfsAvailable(
+  private def isPdfAvailable(
       saoSubscriptionId: String,
       reference: String,
       documentType: SubmissionDocumentType,
@@ -84,17 +84,10 @@ class ObjectStoreService @Inject() (objectStoreClient: PlayObjectStoreClient)(us
           path = submissionDirectory(saoSubscriptionId),
           owner = objectStoreOwner
         )
-        .map { response =>
-          val actualFiles =
-            response.objectSummaries.collect { case ObjectSummary(Path.File(_, fileName), _, _) =>
-              fileName
-            }.toSet
-
-          val expectedFiles =
-            Set(documentType.pdfFileName(reference, isWelsh = false)) ++
-              Option.when(isWelsh)(documentType.pdfFileName(reference, isWelsh = true))
-
-          expectedFiles.subsetOf(actualFiles)
+        .map {
+          _.objectSummaries.exists { case ObjectSummary(Path.File(_, fileName), _, _) =>
+            fileName == documentType.pdfFileName(reference, isWelsh)
+          }
         }
         .recoverWith { case NonFatal(e) =>
           logger.warn("[OBJECT_STORE][ListObjects]", e)

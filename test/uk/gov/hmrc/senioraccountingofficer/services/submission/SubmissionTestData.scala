@@ -104,7 +104,11 @@ object SubmissionTestData {
     updated = time
   )
 
-  def data(kind: SubmissionKind = SubmissionKind.Notification, isWelsh: Boolean): SubmissionData = {
+  def data(
+      kind: SubmissionKind = SubmissionKind.Notification,
+      isWelsh: Boolean,
+      preparedEnglish: Option[PreparedSdesSubmission] = None
+  ): SubmissionData = {
     val initial = kind match {
       case SubmissionKind.Notification =>
         SubmissionData.notification(
@@ -127,7 +131,8 @@ object SubmissionTestData {
       customerNumber = Some("customer-number"),
       reference = Some("REF123"),
       submittedAt = Some(time),
-      isWelsh = isWelsh
+      isWelsh = isWelsh,
+      preparedEnglish = preparedEnglish
     )
   }
 
