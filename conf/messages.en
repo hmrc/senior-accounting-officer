@@ -71,3 +71,48 @@ pdf.certificate.unqualifiedCertificates.utr = UTR
 pdf.certificate.unqualifiedCertificates.type = Type
 pdf.certificate.unqualifiedCertificates.status = Status
 pdf.certificate.unqualifiedCertificates.financialYearEnd = Financial year end
+
+notification.pdf.logo.text = Senior Accounting Officer notification and certificate
+
+notification.pdf.meta.author = HMRC forms service
+notification.pdf.meta.subject = SAO notification submission record
+notification.pdf.meta.creator = HMRC forms service
+
+notification.pdf.page = Page
+notification.pdf.page.of = of
+notification.pdf.page.continued = continued
+notification.pdf.heading = Notification submission record
+notification.pdf.title = Notification submission record
+notification.pdf.submission.h2 = Submission
+notification.pdf.dateOfSubmission = Date of submission
+notification.pdf.submissionReference = Submission reference number
+notification.pdf.date = {0} UK time
+
+notification.pdf.registration.h2 = Registration
+notification.pdf.companyName = Company name
+notification.pdf.crn = CRN
+notification.pdf.utr = UTR
+notification.pdf.dateOfRegistration = Date of registration
+notification.pdf.registrationReferenceNumber = Registration reference number
+
+notification.pdf.sao.h2 = Senior Accounting Officer (SAO)
+notification.pdf.saoName = SAO name
+notification.pdf.saoEndOfFinancial = SAO at the end of the financial year
+notification.pdf.startDate = Start date
+notification.pdf.saoBefore = SAO before {0}
+notification.pdf.endDate = End date
+
+notification.pdf.additionalInformation.h2 = Additional information about your notification
+notification.pdf.notProvided = Not provided
+
+notification.pdf.companiesList.h2 = Companies in your notification
+notification.pdf.companiesList.paragraph = This list is from your submission template. It shows {0} {2} {1} was responsible for in the financial year.
+notification.pdf.companiesList.company = company
+notification.pdf.companiesList.plural = companies
+notification.pdf.companiesList.companyName = Company name
+notification.pdf.companiesList.crn = CRN
+notification.pdf.companiesList.utr = UTR
+notification.pdf.companiesList.type = Type
+notification.pdf.companiesList.status = Status
+notification.pdf.companiesList.financialYearEnd = Financial year end
+

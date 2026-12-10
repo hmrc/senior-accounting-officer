@@ -40,9 +40,11 @@ final case class SubmissionData(
     submittedAt: Option[LocalDateTime] = None,
     pdfAttempted: Boolean = false,
     pdfStored: Boolean = false,
-    prepared: Option[PreparedSdesSubmission] = None,
+    preparedEnglish: Option[PreparedSdesSubmission] = None,
+    preparedWelsh: Option[PreparedSdesSubmission] = None,
     auditTags: AuditTags,
-    auditGeneratedAt: Option[Instant] = None
+    auditGeneratedAt: Option[Instant] = None,
+    isWelsh: Boolean = false
 ) {
 
   def scopeKey: String = SubmissionData.scopeKey(subscriptionId, kind, idempotencyKey)
@@ -70,20 +72,32 @@ object SubmissionData {
 
     override def reads(json: JsValue): JsResult[SubmissionData] = {
       val normalized = json match {
-        case obj: JsObject if !obj.keys.contains("auditTags") =>
-          obj.value.get("kind") match {
-            case Some(kind) =>
-              kind.validate[SubmissionKind].map { submissionKind =>
-                val path = submissionKind match {
-                  case SubmissionKind.Notification => "/senior-accounting-officer/notification"
-                  case SubmissionKind.Certificate  => "/senior-accounting-officer/certificate"
-                }
-                obj + ("auditTags" -> Json.toJson(AuditTags.missing(path)))
+        case obj: JsObject =>
+          val withWelsh           = if obj.keys.contains("isWelsh") then obj else obj + ("isWelsh" -> JsBoolean(false))
+          val withPreparedEnglish =
+            if withWelsh.keys.contains("preparedEnglish") then withWelsh
+            else
+              withWelsh.value.get("prepared") match {
+                case Some(prepared) => withWelsh + ("preparedEnglish" -> prepared)
+                case None           => withWelsh
               }
-            case None => JsError("Missing required submission field: kind")
+          val withAuditTags = if withPreparedEnglish.keys.contains("auditTags") then {
+            JsSuccess(withPreparedEnglish)
+          } else {
+            withPreparedEnglish.value.get("kind") match {
+              case Some(kind) =>
+                kind.validate[SubmissionKind].map { submissionKind =>
+                  val path = submissionKind match {
+                    case SubmissionKind.Notification => "/senior-accounting-officer/notification"
+                    case SubmissionKind.Certificate  => "/senior-accounting-officer/certificate"
+                  }
+                  withPreparedEnglish + ("auditTags" -> Json.toJson(AuditTags.missing(path)))
+                }
+              case None => JsError("Missing required submission field: kind")
+            }
           }
-        case obj: JsObject => JsSuccess(obj)
-        case _             => JsError("Expected submission object")
+          withAuditTags
+        case _ => JsError("Expected submission object")
       }
       normalized.flatMap(underlying.reads)
     }
@@ -101,7 +115,8 @@ object SubmissionData {
       subscriptionId: String,
       correlationId: String,
       request: NotificationRequest,
-      auditTags: AuditTags
+      auditTags: AuditTags,
+      isWelsh: Boolean
   ): SubmissionData =
     SubmissionData(
       orchestrationId = UUID.randomUUID().toString,
@@ -111,7 +126,8 @@ object SubmissionData {
       correlationId = correlationId,
       notification = Some(request.copy(idempotencyKey = None)),
       certificate = None,
-      auditTags = auditTags
+      auditTags = auditTags,
+      isWelsh = isWelsh
     )
 
   def certificate(

@@ -53,7 +53,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
              |{
              | "saos": ${Json.toJson(testSaos)},
              | "companies" : ${Json.toJson(testCompanies)},
-             | "remarks": "$remarks"
+             | "remarks": "$remarks",
+             | "isWelsh": true
              |}""".stripMargin)
         .validate[NotificationRequest]
 
@@ -89,7 +90,8 @@ class NotificationRequestSpec extends AnyWordSpec with Matchers {
         .parse(s"""
              |{
              | "saos": ${Json.toJson(testSaos)},
-             | "companies" : ${Json.toJson(testCompanies)}
+             | "companies" : ${Json.toJson(testCompanies)},
+             | "isWelsh": true
              |}""".stripMargin)
         .validate[NotificationRequest]
 

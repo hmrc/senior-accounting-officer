@@ -57,7 +57,8 @@ class NotificationService @Inject() (
   def postNotification(
       subscriptionId: String,
       request: NotificationRequest,
-      auditTags: AuditTags = AuditTags.missing(path = "/senior-accounting-officer/notification")
+      auditTags: AuditTags = AuditTags.missing(path = "/senior-accounting-officer/notification"),
+      isWelsh: Boolean
   )(using
       hc: HeaderCarrier
   ): Future[PostNotificationResponse] = {
@@ -83,14 +84,30 @@ class NotificationService @Inject() (
           dpsResult.notificationRef
         )
       )
-      documentPackage <- packageAndSubmitDocumentumFile(
+      _ <- packageAndSubmitDocumentumFile(
         subscriptionId,
         customerId,
         dpsSubscription,
         dpsResult.notificationRef,
         submissionDateTime,
-        request
+        request,
+        isWelsh = false
       )
+      _ <-
+        if isWelsh then {
+          packageAndSubmitDocumentumFile(
+            subscriptionId,
+            customerId,
+            dpsSubscription,
+            dpsResult.notificationRef,
+            submissionDateTime,
+            request,
+            isWelsh = true
+          ).map(_ => ())
+        } else {
+          EitherT.rightT[Future, PostNotificationResponse & Failure](())
+        }
+
     } yield Success(
       notificationReference = dpsResult.notificationRef
     )
@@ -177,7 +194,8 @@ class NotificationService @Inject() (
       dpsSubscription: GetSubscriptionDpsResponse,
       notificationReference: String,
       notificationDateTime: LocalDateTime,
-      request: NotificationRequest
+      request: NotificationRequest,
+      isWelsh: Boolean
   )(using
       HeaderCarrier
   ) =
@@ -192,8 +210,10 @@ class NotificationService @Inject() (
             notificationReference,
             notificationDateTime,
             request
-          )
-        )
+          ),
+          isWelsh
+        ),
+        isWelsh
       )
     )
 }
