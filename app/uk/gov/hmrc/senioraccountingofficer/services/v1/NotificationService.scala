@@ -93,19 +93,20 @@ class NotificationService @Inject() (
         request,
         isWelsh = false
       )
-      _ <- if (isWelsh) {
-        packageAndSubmitDocumentumFile(
-          subscriptionId,
-          customerId,
-          dpsSubscription,
-          dpsResult.notificationRef,
-          submissionDateTime,
-          request,
-          isWelsh = true
-        ).map(_ => ())
-      } else {
-        EitherT.rightT[Future, PostNotificationResponse & Failure](())
-      }
+      _ <-
+        if isWelsh then {
+          packageAndSubmitDocumentumFile(
+            subscriptionId,
+            customerId,
+            dpsSubscription,
+            dpsResult.notificationRef,
+            submissionDateTime,
+            request,
+            isWelsh = true
+          ).map(_ => ())
+        } else {
+          EitherT.rightT[Future, PostNotificationResponse & Failure](())
+        }
 
     } yield Success(
       notificationReference = dpsResult.notificationRef

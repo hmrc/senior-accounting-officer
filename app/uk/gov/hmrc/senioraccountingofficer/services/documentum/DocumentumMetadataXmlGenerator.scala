@@ -24,7 +24,12 @@ import javax.inject.Inject
 
 class DocumentumMetadataXmlGenerator @Inject() () {
 
-  def generate(context: DocumentumPackageContext, documentTitle: String, reconciliationId: String): String = {
+  def generate(
+      context: DocumentumPackageContext,
+      documentTitle: String,
+      reconciliationId: String,
+      languageSuffix: String
+  ): String = {
     val nominatedCompany       = context.nominatedCompany
     val referenceAttributeName = context.submissionType match {
       case SubmissionType.Certificate  => "hm_certificate_ref"
@@ -35,7 +40,7 @@ class DocumentumMetadataXmlGenerator @Inject() () {
       <documents xmlns="http://govtalk.gov.uk/hmrc/bit/content/1">
         <document>
           <header>
-            <title>{documentTitle}</title>
+            <title>{s"$documentTitle$languageSuffix"}</title>
             <format>pdf</format>
             <mime_type>application/pdf</mime_type>
             <store>true</store>
@@ -44,7 +49,7 @@ class DocumentumMetadataXmlGenerator @Inject() () {
             <reconciliation_id>{reconciliationId}</reconciliation_id>
           </header>
           <metadata>
-            {attribute("hm_unique_doc_id", documentTitle)}
+            {attribute("hm_unique_doc_id", s"$documentTitle$languageSuffix")}
             {attribute("hm_customer_id", context.customerId.getOrElse("DSAO"))}
             {attribute(referenceAttributeName, s"${context.submissionId}")}
             {attribute("hm_utr", nominatedCompany.utr)}
