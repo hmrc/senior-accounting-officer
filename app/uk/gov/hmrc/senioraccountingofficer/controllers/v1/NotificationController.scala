@@ -17,6 +17,7 @@
 package uk.gov.hmrc.senioraccountingofficer.controllers.v1
 
 import play.api.Logging
+import play.api.i18n.I18nSupport
 import play.api.libs.json.Json
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, IdentifierAction}
@@ -24,6 +25,7 @@ import uk.gov.hmrc.senioraccountingofficer.controllers.{BaseController, Validate
 import uk.gov.hmrc.senioraccountingofficer.models.ApiError
 import uk.gov.hmrc.senioraccountingofficer.models.ApiError.*
 import uk.gov.hmrc.senioraccountingofficer.models.notification.*
+import uk.gov.hmrc.senioraccountingofficer.models.pdfs.DocumentLanguage
 import uk.gov.hmrc.senioraccountingofficer.models.requests.NotificationRequest
 import uk.gov.hmrc.senioraccountingofficer.models.submission.AuditTags
 import uk.gov.hmrc.senioraccountingofficer.services.v1.NotificationService
@@ -40,16 +42,20 @@ class NotificationController @Inject() (
     notificationService: NotificationService
 )(implicit ec: ExecutionContext)
     extends BaseController(cc)
-    with Logging {
+    with Logging
+    with I18nSupport {
 
   def postNotification(): Action[String] = (identify andThen ensureCorrelationId).async(parse.tolerantText) {
     implicit request =>
+      val isWelsh = request.lang.code == DocumentLanguage.Welsh.code
+
       ValidateRequest.as[NotificationRequest] { notificationRequest =>
         notificationService
           .postNotification(
             subscriptionId = request.saoSubscriptionId,
             request = notificationRequest,
-            auditTags = AuditTags.from(path = request.path, hc = hc)
+            auditTags = AuditTags.from(path = request.path, hc = hc),
+            isWelsh = isWelsh
           )
           .map {
             case Success(notificationId) =>

@@ -163,7 +163,7 @@ class CertificateServiceSpec
   }
 
   def configureDocumentumPackageService(): Unit = {
-    when(mockDocumentumPackageService.packageAndSubmit(any(), any())(using any()))
+    when(mockDocumentumPackageService.packageAndSubmit(any(), any(), any())(using any()))
       .thenReturn(Future.successful(DocumentumPackageResult(packageAvailable = true, Some(exampleZipFilename))))
   }
 
@@ -451,7 +451,8 @@ class CertificateServiceSpec
                     Some(exampleCustomerId)
                   )
               ),
-              meq(objectStoreFileContent)
+              meq(objectStoreFileContent),
+              meq(false)
             )(using any())
         }
 

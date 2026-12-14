@@ -64,22 +64,21 @@ object NotificationDpsRequest {
         crn = company.crn.fold("Not provided")(_.value),
         companyType = company.`type`,
         status = company.status,
-        financialYearEndDate = company.accPeriodEnd.format(dateFormatter)
+        financialYearEndDate = company.accPeriodEnd
       )
     })
     val saos = request.saos.value.map(sao =>
       SaoTenure(
         name = sao.name.value,
-        startDate = sao.fromDate.map(_.format(dateFormatter)),
-        endDate = sao.toDate.map(_.format(dateFormatter))
+        startDate = sao.fromDate,
+        endDate = sao.toDate
       )
     )
     Notification(
       subscriptionId = subscriptionId,
-      subscriptionCreationDateTime =
-        dpsSubscription.created.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
+      subscriptionCreationDateTime = dpsSubscription.created,
       nominatedCompany = dpsSubscription.nominatedCompany,
-      submissionDateTime = notificationDateTime.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
+      submissionDateTime = notificationDateTime,
       submissionId = notificationRef,
       saoHistory = saos,
       companies = companies,

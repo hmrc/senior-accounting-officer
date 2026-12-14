@@ -1,21 +1,4 @@
 /* https://github.com/openhtmltopdf/openhtmltopdf/wiki/Cut-off-page-support */
-@page {
-    size: A4 portrait;
-    margin-top: 2cm; /* Ensure enough space for the header */
-    -fs-max-overflow-pages: 10; /* 0 by default */
-    -fs-overflow-pages-direction: ltr; /* Also available is rtl */
-
-    @top-left {
-        content: element(header)
-    }
-
-    @top-right {
-        /* Note the use of the -fs-if-cut-off function below. */
-        content: "Page " counter(page) -fs-if-cut-off(" (continued)") " of " counter(pages);
-        font-family: Helvetica, sans-serif;
-        font-size: 16px;
-    }
-}
 
 .logo-container {
     position: running(header); /* Names this element 'header' */

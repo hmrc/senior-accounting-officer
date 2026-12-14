@@ -137,7 +137,18 @@ class SubmissionWorkRepository(
       "sdesReplayRequestedAt",
       Filters.and(
         Filters.in("status", ProcessingStatus.Succeeded, ProcessingStatus.PermanentlyFailed),
-        Filters.exists("item.data.prepared", true)
+        Filters.or(
+          Filters.exists("item.data.preparedEnglish", true),
+          Filters.exists("item.data.prepared", true)
+        ),
+        Filters.or(
+          Filters.equal("item.data.isWelsh", false),
+          Filters.exists("item.data.isWelsh", false),
+          Filters.and(
+            Filters.equal("item.data.isWelsh", true),
+            Filters.exists("item.data.preparedWelsh", true)
+          )
+        )
       ),
       runId
     )

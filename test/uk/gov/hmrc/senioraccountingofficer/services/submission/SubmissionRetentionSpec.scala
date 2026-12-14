@@ -71,7 +71,8 @@ class SubmissionRetentionSpec
   val mockSubmissionStateRepository: SubmissionStateRepository = mock[SubmissionStateRepository]
   val mockSubmissionOperations: SubmissionOperations           = mock[SubmissionOperations]
   val now: Instant                                             = Instant.parse("2026-10-05T10:00:00Z")
-  val command: SubmissionCommand = SubmissionCommand.start(SubmissionTestData.data()).copy(operationFinished = true)
+  val command: SubmissionCommand                               =
+    SubmissionCommand.start(SubmissionTestData.data(isWelsh = true)).copy(operationFinished = true)
   val root: WorkItem[SubmissionCommand] =
     WorkItem(new ObjectId(), now, now, now, ProcessingStatus.Succeeded, 0, command)
   val id                 = command.data.orchestrationId

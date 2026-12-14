@@ -72,7 +72,7 @@ object CertificateRequest {
           crn = company.crn.fold("Not provided")(_.value),
           companyType = company.`type`,
           status = company.status,
-          financialYearEndDate = company.accPeriodEnd.format(dateFormatter),
+          financialYearEndDate = company.accPeriodEnd,
           qualifiedRegimes = taxRegimes,
           additionalInformation = company.qualificationStatement.map(_.value)
         )
@@ -89,13 +89,13 @@ object CertificateRequest {
       Certificate(
         subscriptionId = subscriptionId,
         subscriptionCreationDateTime =
-          subscription.created.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
+          subscription.created.format(certDateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
         nominatedCompany = subscription.nominatedCompany,
         saoName = certificateRequest.saoName.value,
         saoDeclarationName = certificateRequest.saoDeclarationName.value,
         saoEmail = certificateRequest.saoEmail.value,
         submitterName = certificateRequest.submitterName.map(_.value),
-        submissionDateTime = submissionDateTime.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
+        submissionDateTime = submissionDateTime.format(certDateTimeFormatter).replace("AM", "am").replace("PM", "pm"),
         submissionId = certificateReference,
         companies = companies,
         additionalInformation = certificateRequest.remarks.map(_.value)

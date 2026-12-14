@@ -231,7 +231,8 @@ class CertificateService @Inject() (
           .certificate(certificateReference, subscriptionId, dpsSubscription.nominatedCompany, customerId),
         pdfService.generateCertificatePdf(
           request.toPdfCertificate(subscriptionId, dpsSubscription, certificateReference, submissionDateTime)
-        )
+        ),
+        isWelsh = false
       )
     )
 }

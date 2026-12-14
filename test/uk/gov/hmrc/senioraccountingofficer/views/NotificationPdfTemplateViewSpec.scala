@@ -25,6 +25,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.i18n.{Messages, MessagesApi}
 import play.twirl.api.TwirlHelperImports.twirlJavaCollectionToScala
 import uk.gov.hmrc.senioraccountingofficer.services.PdfService.{Notification, companyNoun}
 import uk.gov.hmrc.senioraccountingofficer.views.html.NotificationPdfView
@@ -33,6 +34,8 @@ import views.NotificationPdfTemplateViewSpec.*
 
 import scala.concurrent.ExecutionContext
 
+import java.time.format.DateTimeFormatter
+
 class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with MockitoSugar with GuiceOneAppPerSuite {
   override def fakeApplication(): play.api.Application =
     play.api.inject.guice.GuiceApplicationBuilder().configure("work-items.enabled" -> false).build()
@@ -40,6 +43,10 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
   given ExecutionContext = ExecutionContext.global
 
   given ActorSystem = ActorSystem()
+  given Messages    = app.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+
+  def dateFormatter: DateTimeFormatter     = DateTimeFormatter.ofPattern("d MMMM yyyy")
+  def dateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy h:mma")
 
   val notificationData: Notification =
     PdfTestData.testNotificationData(3, Option(AdditionalInformationGenerator.generate(totalBytes = 32767L, 1)))
@@ -112,7 +119,7 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
         notificationData.nominatedCompany.name,
         notificationData.nominatedCompany.crn.getOrElse(""),
         notificationData.nominatedCompany.utr,
-        s"${notificationData.subscriptionCreationDateTime} UK time",
+        s"${notificationData.subscriptionCreationDateTime.format(dateTimeFormatter).replace("AM", "am").replace("PM", "pm")} UK time",
         notificationData.subscriptionId
       )
       actualCompanyDetails
@@ -124,9 +131,9 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
       doc.saoHistorySubheading.text() mustBe subheadings(2)
 
       notificationData.saoHistory.mkString("\n") mustBe
-        """SaoTenure(Fake Jackson Brown,Some(1 June 2024),None)
-          |SaoTenure(Fake Ashley Ross,Some(1 January 2024),Some(31 May 2024))
-          |SaoTenure(Fake John Smith,Some(1 January 2023),Some(31 May 2023))""".stripMargin
+        """SaoTenure(Fake Jackson Brown,Some(2024-06-01),None)
+          |SaoTenure(Fake Ashley Ross,Some(2024-01-01),Some(2024-05-31))
+          |SaoTenure(Fake John Smith,Some(2023-01-01),Some(2023-05-31))""".stripMargin
       doc.saoHistoryTable.toString mustBe
         """<table>
         | <tbody>
@@ -195,9 +202,9 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
       )
 
       notificationData.companies.mkString("\n") mustBe
-        """Row(Test Company 1,6000032741,00970313,PLC,Active,31 Jan 2025)
-          |Row(Test Halcyon Merchants International 2,8000018620,00814904,PLC,Active,31 Mar 2025)
-          |Row(Test Pinnacle Freight and Forwarding Solutions 3,1000049581,00906606,PLC,Administration,31 Mar 2025)""".stripMargin
+        """Row(Test Company 1,6000032741,00970313,PLC,Active,2025-01-31)
+          |Row(Test Halcyon Merchants International 2,8000018620,00814904,PLC,Active,2025-03-31)
+          |Row(Test Pinnacle Freight and Forwarding Solutions 3,1000049581,00906606,PLC,Administration,2025-03-31)""".stripMargin
       doc.companiesTable.toString mustBe
         """<table>
         | <thead>
@@ -217,7 +224,7 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
         |   <td>6000032741</td>
         |   <td>PLC</td>
         |   <td>Active</td>
-        |   <td>31 Jan 2025</td>
+        |   <td>31 January 2025</td>
         |  </tr>
         |  <tr>
         |   <td class="bold">Test Halcyon Merchants International 2</td>
@@ -225,7 +232,7 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
         |   <td>8000018620</td>
         |   <td>PLC</td>
         |   <td>Active</td>
-        |   <td>31 Mar 2025</td>
+        |   <td>31 March 2025</td>
         |  </tr>
         |  <tr>
         |   <td class="bold">Test Pinnacle Freight and Forwarding Solutions 3</td>
@@ -233,7 +240,7 @@ class NotificationPdfTemplateViewSpec extends AnyWordSpec with Matchers with Moc
         |   <td>1000049581</td>
         |   <td>PLC</td>
         |   <td>Administration</td>
-        |   <td>31 Mar 2025</td>
+        |   <td>31 March 2025</td>
         |  </tr>
         | </tbody>
         |</table>""".stripMargin
@@ -294,7 +301,7 @@ object NotificationPdfTemplateViewSpec {
     List("#submission", "#registration", "#senior-accounting-officer", "#additional-information", "#companies-list")
 
   val notificationHeader              = "Notification submission record"
-  val pageTitle                       = "Senior Accounting Officer Notification submission record"
+  val pageTitle                       = "Notification submission record"
   val metaTags: Seq[(String, String)] = Seq(
     ("author", "HMRC forms service"),
     ("subject", "SAO notification submission record"),

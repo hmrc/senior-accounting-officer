@@ -36,11 +36,38 @@ class DocumentumMetadataXmlGeneratorSpec extends AnyWordSpec with Matchers {
   private val generator = new DocumentumMetadataXmlGenerator()
 
   "generate" must {
-    "generate schema-valid metadata XML for a notification" in {
+    "generate schema-valid metadata XML for a notification - Welsh" in {
       val xml = generator.generate(
         notificationContext,
         "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE",
-        "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE-20260728120000"
+        "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE_cy-20260728120000",
+        languageSuffix = "_cy"
+      )
+
+      validateAgainstSchema(xml)
+
+      val parsed = XML.loadString(xml)
+      parsed.namespace mustBe "http://govtalk.gov.uk/hmrc/bit/content/1"
+      (parsed \\ "title").text mustBe "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE_cy"
+      (parsed \\ "format").text mustBe "pdf"
+      (parsed \\ "mime_type").text mustBe "application/pdf"
+      (parsed \\ "source").text mustBe "DSAO"
+      (parsed \\ "target").text mustBe "CRMM"
+      (parsed \\ "reconciliation_id").text mustBe
+        "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE_cy-20260728120000"
+      attributeValue(parsed, "hm_unique_doc_id") mustBe "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE_cy"
+      attributeValue(parsed, "hm_customer_id") mustBe "DSAO"
+      attributeValue(parsed, "hm_notification_ref") mustBe "SAONOT0123456789"
+      attributeValue(parsed, "hm_utr") mustBe "1234567890"
+      attributeValue(parsed, "hm_crn") mustBe "AB123456"
+    }
+
+    "generate schema-valid metadata XML for a notification - English" in {
+      val xml = generator.generate(
+        notificationContext,
+        "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE",
+        "20260728_NOT0123456789_SAO_Notification_OFFICIAL_SENSITIVE-20260728120000",
+        languageSuffix = ""
       )
 
       validateAgainstSchema(xml)
@@ -65,7 +92,8 @@ class DocumentumMetadataXmlGeneratorSpec extends AnyWordSpec with Matchers {
       val xml = generator.generate(
         certificateContext,
         "20260728_CRT0001234567_SAO_Certificate_OFFICIAL_SENSITIVE",
-        "20260728_CRT0001234567_SAO_Certificate_OFFICIAL_SENSITIVE-20260728120000"
+        "20260728_CRT0001234567_SAO_Certificate_OFFICIAL_SENSITIVE-20260728120000",
+        languageSuffix = "_cy"
       )
 
       validateAgainstSchema(xml)
