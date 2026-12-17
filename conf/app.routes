@@ -294,7 +294,7 @@ GET         /subscription        uk.gov.hmrc.senioraccountingofficer.controllers
 
 POST        /sdes-callback      uk.gov.hmrc.senioraccountingofficer.controllers.SdesCallbackController.callback
 
-HEAD       /certificatePdf/:saoSubscriptionId/:certificateReference     uk.gov.hmrc.senioraccountingofficer.controllers.PDFController.pdfStatusCertificate(saoSubscriptionId: String, certificateReference: String)
+HEAD       /certificatePdf/:saoSubscriptionId/:certificateReference/:isWelsh     uk.gov.hmrc.senioraccountingofficer.controllers.PDFController.pdfStatusCertificate(saoSubscriptionId: String, certificateReference: String, isWelsh: Boolean)
 GET        /certificatePdf/:saoSubscriptionId/:certificateReference     uk.gov.hmrc.senioraccountingofficer.controllers.PDFController.getPDFCertificate(saoSubscriptionId: String, certificateReference: String)
 
 HEAD       /notificationPdf/:saoSubscriptionId/:notificationReference/:isWelsh   uk.gov.hmrc.senioraccountingofficer.controllers.PDFController.pdfStatusNotification(saoSubscriptionId: String, notificationReference: String, isWelsh: Boolean)

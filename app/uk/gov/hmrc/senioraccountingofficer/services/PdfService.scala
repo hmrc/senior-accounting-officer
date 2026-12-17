@@ -58,9 +58,6 @@ class PdfService @Inject() (
       isWelsh: Boolean
   ): Source[ByteString, ?] = {
 
-    // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket
-    val isWelsh = false
-
     given Messages =
       messagesApi.preferred(Seq(Lang(if isWelsh then DocumentLanguage.Welsh.code else DocumentLanguage.English.code)))
 
