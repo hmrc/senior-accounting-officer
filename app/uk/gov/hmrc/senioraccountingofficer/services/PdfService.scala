@@ -33,7 +33,6 @@ import scala.collection.mutable.ListBuffer
 import scala.concurrent.{ExecutionContext, Future, blocking}
 
 import java.io.{PipedInputStream, PipedOutputStream}
-import java.time.{LocalDate, LocalDateTime}
 import java.time.format.DateTimeFormatter
 import java.time.{LocalDate, LocalDateTime}
 import java.util.Locale
@@ -55,7 +54,8 @@ class PdfService @Inject() (
   }
 
   def generateCertificatePdf(
-      certificate: Certificate
+      certificate: Certificate,
+      isWelsh: Boolean
   ): Source[ByteString, ?] = {
 
     // Temp for cert just to get it working with the dateformatter - To be removed in the cert ticket

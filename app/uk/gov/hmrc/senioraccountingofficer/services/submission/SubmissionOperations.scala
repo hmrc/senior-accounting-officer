@@ -302,7 +302,7 @@ class SubmissionOperations @Inject() (
         owner = owner
       )
 
-    val welshUpload =
+    val welshUpload: Future[Option[ObjectSummaryWithMd5]] =
       sourceWelsh match {
         case Some(welsh) =>
           objectStore
@@ -314,7 +314,6 @@ class SubmissionOperations @Inject() (
               owner = owner
             )
             .map(Some(_))
-
         case None => Future.successful(None)
       }
 

@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.senioraccountingofficer.controllers
 
+import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, IdentifierAction}
 import uk.gov.hmrc.senioraccountingofficer.models.requests.CertificateRequest
@@ -25,7 +26,6 @@ import uk.gov.hmrc.senioraccountingofficer.services.submission.SubmissionService
 import scala.concurrent.ExecutionContext
 
 import javax.inject.{Inject, Provider}
-import play.api.i18n.I18nSupport
 
 class CertificateController @Inject() (
     cc: ControllerComponents,

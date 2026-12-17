@@ -411,7 +411,11 @@ class CertificateServiceSpec
           when(mockAuditSender.certificate(any(), any(), any(), any(), any())(using any()))
             .thenReturn(Future.failed(new IllegalStateException("audit unavailable")))
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).failed.futureValue.getMessage mustBe
+          service
+            .postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = false)
+            .failed
+            .futureValue
+            .getMessage mustBe
             "audit unavailable"
           verify(mockCertificateDpsConnector).postCertificate(any(), any())(using any())
           verifyNoInteractions(mockEmailService, mockDocumentumPackageService)
@@ -424,7 +428,7 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = true).futureValue
+          val result = service.postCertificate(exampleSubscriptionId, incomingRequest, isWelsh = false).futureValue
 
           verify(mockAuditSender).certificate(
             meq(exampleSubscriptionId),
@@ -522,7 +526,9 @@ class CertificateServiceSpec
           configurePdfGeneration()
           configureDocumentumPackageService()
 
-          service.postCertificate(exampleSubscriptionId, incomingRequest.copy(submitterName = None), isWelsh = true).futureValue
+          service
+            .postCertificate(exampleSubscriptionId, incomingRequest.copy(submitterName = None), isWelsh = true)
+            .futureValue
 
           verify(mockEmailService, Times(1)).sendSaoCertificateEmail(
             expectedSaoEmail,
