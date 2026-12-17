@@ -16,12 +16,10 @@
 
 package uk.gov.hmrc.senioraccountingofficer.controllers
 
-import org.mockito.Mockito.*
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
-import org.scalatestplus.mockito.MockitoSugar.mock
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.Application
 import play.api.http.{MimeTypes, Status}
@@ -32,7 +30,6 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{FakeIdentifierAction, IdentifierAction}
-import uk.gov.hmrc.senioraccountingofficer.services.v1.CertificateService
 import uk.gov.hmrc.senioraccountingofficer.utils.TestDataGenerator.*
 
 import scala.concurrent.Future
@@ -46,21 +43,13 @@ class SdesCallbackControllerSpec
     with BeforeAndAfterEach
     with ScalaFutures {
 
-  private val mockCertificateService = mock[CertificateService]
-
   override def fakeApplication(): Application =
     GuiceApplicationBuilder()
       .configure("work-items.enabled" -> false)
       .overrides(
-        bind[CertificateService].toInstance(mockCertificateService),
         bind[IdentifierAction].to[FakeIdentifierAction]
       )
       .build()
-
-  override def beforeEach(): Unit = {
-    super.beforeEach()
-    reset(mockCertificateService)
-  }
 
   private def routeResult(request: FakeRequest[AnyContentAsText]): Future[Result] =
     route(app, request) match {
