@@ -69,44 +69,36 @@ class PdfServiceSpec
   }
 
   "PdfService" must {
-    "return Source object after Notification Pdf generation - English" in {
-      val notification = PdfTestData.testNotificationData(3, None)
-      val txt          = "notification"
-      val html         = s"<p>$txt</p>"
-      when(mockNotificationPdfTemplate.apply(any())(any())).thenReturn(Html(html))
-      when(mockNotificationPdfTemplate.toString).thenReturn(txt)
-      when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
+    Seq(false, true).foreach(isWelsh => {
 
-      val res = service.generateNotificationPdf(notification, isWelsh = false)
-      verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
-      res mustBe a[Source[ByteString, ?]]
-    }
+      val language = if isWelsh then "Welsh" else "English"
 
-    "return Source object after Notification Pdf generation - Welsh" in {
-      val notification = PdfTestData.testNotificationData(3, None)
-      val txt          = "notification"
-      val html         = s"<p>$txt</p>"
-      when(mockNotificationPdfTemplate.apply(any())(any())).thenReturn(Html(html))
-      when(mockNotificationPdfTemplate.toString).thenReturn(txt)
-      when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
+      s"return Source object after Notification Pdf generation - $language" in {
+        val notification = PdfTestData.testNotificationData(3, None)
+        val txt          = "notification"
+        val html         = s"<p>$txt</p>"
+        when(mockNotificationPdfTemplate.apply(any())(any())).thenReturn(Html(html))
+        when(mockNotificationPdfTemplate.toString).thenReturn(txt)
+        when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 
-      val res = service.generateNotificationPdf(notification, isWelsh = true)
-      verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
-      res mustBe a[Source[ByteString, ?]]
-    }
+        val res = service.generateNotificationPdf(notification, isWelsh)
+        verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
+        res mustBe a[Source[ByteString, ?]]
+      }
 
-    "return Source object after Certificate Pdf generation" in {
-      val certificate = PdfTestData.testCertificateData(3, None, None)
-      val txt         = "certificate"
-      val html        = s"<p>$txt</p>"
-      when(mockCertificatePdfTemplate.apply(any())(any())).thenReturn(Html(html))
-      when(mockCertificatePdfTemplate.toString).thenReturn(txt)
-      when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
+      s"return Source object after Certificate Pdf generation - $language" in {
+        val certificate = PdfTestData.testCertificateData(3, None, None)
+        val txt         = "certificate"
+        val html        = s"<p>$txt</p>"
+        when(mockCertificatePdfTemplate.apply(any())(any())).thenReturn(Html(html))
+        when(mockCertificatePdfTemplate.toString).thenReturn(txt)
+        when(mockOpenHtmlToPdfService.builderFor(txt)).thenReturn(mockPdfRendererBuilder)
 
-      val res = service.generateCertificatePdf(certificate)
-      verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
-      res mustBe a[Source[ByteString, ?]]
-    }
+        val res = service.generateCertificatePdf(certificate, isWelsh)
+        verify(mockOpenHtmlToPdfService, times(1)).builderFor(html)
+        res mustBe a[Source[ByteString, ?]]
+      }
+    })
 
   }
 

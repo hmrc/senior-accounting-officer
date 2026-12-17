@@ -45,10 +45,14 @@ class PDFController @Inject() (
     with Logging
     with I18nSupport {
 
-  def pdfStatusCertificate(saoSubscriptionId: String, certificateReference: String): Action[AnyContent] =
+  def pdfStatusCertificate(
+      saoSubscriptionId: String,
+      certificateReference: String,
+      isWelsh: Boolean
+  ): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val result = objectStore.isCertificatePdfAvailable(saoSubscriptionId, certificateReference, isWelsh = false)
+        val result = objectStore.isCertificatePdfAvailable(saoSubscriptionId, certificateReference, isWelsh)
         result.map {
           case true  => Ok
           case false => NotFound
@@ -57,8 +61,10 @@ class PDFController @Inject() (
   def getPDFCertificate(saoSubscriptionId: String, certificateReference: String): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
+        val isWelsh = req.lang.code == DocumentLanguage.Welsh.code
+
         objectStore
-          .downloadSubmissionPdf(saoSubscriptionId, certificateReference, Certificate, isWelsh = false)
+          .downloadSubmissionPdf(saoSubscriptionId, certificateReference, Certificate, isWelsh)
           .map {
             case Some(pdf) =>
               Ok.chunked(pdf.content)
@@ -76,7 +82,7 @@ class PDFController @Inject() (
   ): Action[AnyContent] =
     (identify andThen ensureCorrelationId andThen new EnsureSaoSubscriptionIdAction(saoSubscriptionId)).async {
       implicit req =>
-        val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh = isWelsh)
+        val result = objectStore.isNotificationPdfAvailable(saoSubscriptionId, notificationReference, isWelsh)
         result.map {
           case true  => Ok
           case false => NotFound

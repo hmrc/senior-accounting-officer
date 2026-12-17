@@ -17,6 +17,7 @@
 package uk.gov.hmrc.senioraccountingofficer.controllers.v1
 
 import play.api.Logging
+import play.api.i18n.I18nSupport
 import play.api.libs.json.Json
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.senioraccountingofficer.controllers.actions.{EnsureCorrelationIdAction, IdentifierAction}
@@ -40,16 +41,20 @@ class CertificateController @Inject() (
     ensureCorrelationId: EnsureCorrelationIdAction
 )(using ExecutionContext)
     extends BaseController(cc)
-    with Logging {
+    with Logging
+    with I18nSupport {
 
   def postCertificate(): Action[String] = (identify andThen ensureCorrelationId).async(parse.tolerantText) {
     implicit request =>
+      val isWelsh = request.lang.code == "cy"
+
       ValidateRequest.as[CertificateRequest] { certificateRequest =>
         certificateService
           .postCertificate(
             subscriptionId = request.saoSubscriptionId,
             request = certificateRequest,
-            auditTags = AuditTags.from(path = request.path, hc = hc)
+            auditTags = AuditTags.from(path = request.path, hc = hc),
+            isWelsh = isWelsh
           )
           .map {
             case Success(certificateRef) =>

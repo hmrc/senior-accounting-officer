@@ -134,7 +134,8 @@ object SubmissionData {
       subscriptionId: String,
       correlationId: String,
       request: CertificateRequest,
-      auditTags: AuditTags
+      auditTags: AuditTags,
+      isWelsh: Boolean
   ): SubmissionData =
     SubmissionData(
       orchestrationId = UUID.randomUUID().toString,
@@ -144,6 +145,7 @@ object SubmissionData {
       correlationId = correlationId,
       notification = None,
       certificate = Some(request.copy(idempotencyKey = None)),
-      auditTags = auditTags
+      auditTags = auditTags,
+      isWelsh = isWelsh
     )
 }

@@ -259,7 +259,8 @@ class SubmissionOperations @Inject() (
             required(data.subscription, "subscription"),
             required(data.reference, "reference"),
             required(data.submittedAt, "submittedAt")
-          )
+          ),
+          isWelsh = false
         )
     }
 
@@ -277,6 +278,18 @@ class SubmissionOperations @Inject() (
             isWelsh = true
           )
         )
+      case (Certificate, true) =>
+        Some(
+          pdf.generateCertificatePdf(
+            required(data.certificate, "certificate").toPdfCertificate(
+              data.subscriptionId,
+              required(data.subscription, "subscription"),
+              required(data.reference, "reference"),
+              required(data.submittedAt, "submittedAt")
+            ),
+            isWelsh = true
+          )
+        )
       case _ => None
     }
 
@@ -289,7 +302,7 @@ class SubmissionOperations @Inject() (
         owner = owner
       )
 
-    val welshUpload =
+    val welshUpload: Future[Option[ObjectSummaryWithMd5]] =
       sourceWelsh match {
         case Some(welsh) =>
           objectStore
@@ -301,7 +314,6 @@ class SubmissionOperations @Inject() (
               owner = owner
             )
             .map(Some(_))
-
         case None => Future.successful(None)
       }
 

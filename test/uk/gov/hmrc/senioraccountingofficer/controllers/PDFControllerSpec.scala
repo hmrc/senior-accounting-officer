@@ -86,327 +86,233 @@ class PDFControllerSpec
   private val notificationReference = "JKLMNOPQR"
 
   "PDFController" should {
-    "pdfStatusCertificate" should {
-      "return 200 when a certificate PDF is available" in {
-        when(
-          mockObjectStoreService.isCertificatePdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(certificateReference),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(true))
+    Seq(false, true).foreach(isWelsh => {
+      val language     = if isWelsh then "Welsh" else "English"
+      val languageCode = if isWelsh then "cy" else "en"
 
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusCertificate(saoSubscriptionId, certificateReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
+      "pdfStatusCertificate" should {
+        s"return 200 when a certificate PDF is available - $language" in {
+          when(
+            mockObjectStoreService.isCertificatePdfAvailable(
+              eqTo(saoSubscriptionId),
+              eqTo(certificateReference),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(true))
+
+          val request = FakeRequest(
+            "HEAD",
+            routes.PDFController
+              .pdfStatusCertificate(saoSubscriptionId, certificateReference, isWelsh)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result: Future[Result] = route(app, request).get
+          val result: Future[Result] = route(app, request).get
 
-        status(result) mustBe OK
+          status(result) mustBe OK
+        }
+
+        s"return 404 when a certificate PDF is unavailable - $language" in {
+          when(
+            mockObjectStoreService.isCertificatePdfAvailable(
+              eqTo(saoSubscriptionId),
+              eqTo(certificateReference),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(false))
+
+          val request = FakeRequest(
+            "HEAD",
+            routes.PDFController
+              .pdfStatusCertificate(saoSubscriptionId, certificateReference, isWelsh)
+              .url
+          )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
+
+          val result = route(app, request).get
+
+          status(result) mustBe NOT_FOUND
+        }
       }
 
-      "return 404 when a certificate PDF is unavailable" in {
-        when(
-          mockObjectStoreService.isCertificatePdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(certificateReference),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(false))
+      "pdfStatusNotification" should {
+        s"return 200 when a notification PDF is available - $language" in {
+          when(
+            mockObjectStoreService.isNotificationPdfAvailable(
+              eqTo(saoSubscriptionId),
+              eqTo(notificationReference),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(true))
 
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusCertificate(saoSubscriptionId, certificateReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
+          val request = FakeRequest(
+            "HEAD",
+            routes.PDFController
+              .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result = route(app, request).get
+          val result = route(app, request).get
 
-        status(result) mustBe NOT_FOUND
-      }
-    }
-    "pdfStatusNotification" should {
-      "return 200 when the English notification PDF is available - English" in {
-        when(
-          mockObjectStoreService.isNotificationPdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(true))
+          status(result) mustBe OK
+        }
 
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = false)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
+        s"return 404 when a notification PDF is unavailable - $language" in {
+          when(
+            mockObjectStoreService.isNotificationPdfAvailable(
+              eqTo(saoSubscriptionId),
+              eqTo(notificationReference),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(false))
+
+          val request = FakeRequest(
+            "HEAD",
+            routes.PDFController
+              .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result = route(app, request).get
+          val result = route(app, request).get
 
-        status(result) mustBe OK
-      }
-
-      "return 200 when the English and Welsh notification PDFs are available - Welsh" in {
-        when(
-          mockObjectStoreService.isNotificationPdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(true)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(true))
-
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = true)
-            .url
-        )
-          .withHeaders(
-            "correlationId"   -> UUID.randomUUID().toString,
-            "Accept-Language" -> "cy"
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe OK
+          status(result) mustBe NOT_FOUND
+        }
       }
 
-      "return 404 when the English notification PDF is unavailable - English" in {
-        when(
-          mockObjectStoreService.isNotificationPdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(false))
+      "getPDFNotification" should {
+        s"return the PDF when it exists - $language" in {
+          val expectedBytes = ByteString("a-pdf-document")
 
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = false)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
+          val pdf = storedPdf(notificationReference, Notification, isWelsh)
+
+          when(
+            mockObjectStoreService.downloadSubmissionPdf(
+              eqTo(saoSubscriptionId),
+              eqTo(notificationReference),
+              eqTo(Notification),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(Some(pdf)))
+
+          val request = FakeRequest(
+            "GET",
+            routes.PDFController
+              .getPDFNotification(saoSubscriptionId, notificationReference)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result = route(app, request).get
+          val result = route(app, request).get
 
-        status(result) mustBe NOT_FOUND
+          status(result) mustBe OK
+
+          contentAsBytes(result) mustBe expectedBytes
+        }
+
+        s"return 404 when the PDF does not exist - $language" in {
+          when(
+            mockObjectStoreService.downloadSubmissionPdf(
+              eqTo(saoSubscriptionId),
+              eqTo(notificationReference),
+              eqTo(Notification),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(None))
+
+          val request = FakeRequest(
+            "GET",
+            routes.PDFController
+              .getPDFNotification(saoSubscriptionId, notificationReference)
+              .url
+          )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
+
+          val result = route(app, request).get
+
+          status(result) mustBe NOT_FOUND
+        }
       }
 
-      "return 404 when the Welsh notification PDF is unavailable - Welsh" in {
-        when(
-          mockObjectStoreService.isNotificationPdfAvailable(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(true)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(false))
+      "getPDFCertificate" should {
+        s"return the PDF when it exists - $language" in {
+          val expectedBytes = ByteString("a-pdf-document")
 
-        val request = FakeRequest(
-          "HEAD",
-          routes.PDFController
-            .pdfStatusNotification(saoSubscriptionId, notificationReference, isWelsh = true)
-            .url
-        )
-          .withHeaders(
-            "correlationId"   -> UUID.randomUUID().toString,
-            "Accept-Language" -> "cy"
+          val pdf = storedPdf(certificateReference, Certificate, isWelsh)
+
+          when(
+            mockObjectStoreService.downloadSubmissionPdf(
+              eqTo(saoSubscriptionId),
+              eqTo(certificateReference),
+              eqTo(Certificate),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(Some(pdf)))
+
+          val request = FakeRequest(
+            "GET",
+            routes.PDFController
+              .getPDFCertificate(saoSubscriptionId, certificateReference)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result = route(app, request).get
+          val result = route(app, request).get
 
-        status(result) mustBe NOT_FOUND
-      }
-    }
-    "getPDFNotification" should {
-      "return the PDF when it exists - English" in {
-        val expectedBytes = ByteString("a-pdf-document")
+          status(result) mustBe OK
 
-        val pdf = storedPdf(notificationReference, Notification, isWelsh = false)
+          contentAsBytes(result) mustBe expectedBytes
+        }
 
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(Notification),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(Some(pdf)))
+        s"return 404 when the PDF does not exist - $language" in {
+          when(
+            mockObjectStoreService.downloadSubmissionPdf(
+              eqTo(saoSubscriptionId),
+              eqTo(certificateReference),
+              eqTo(Certificate),
+              eqTo(isWelsh)
+            )(using any[HeaderCarrier])
+          ).thenReturn(Future.successful(None))
 
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFNotification(saoSubscriptionId, notificationReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
+          val request = FakeRequest(
+            "GET",
+            routes.PDFController
+              .getPDFCertificate(saoSubscriptionId, certificateReference)
+              .url
           )
+            .withHeaders(
+              "correlationId"   -> UUID.randomUUID().toString,
+              "Accept-Language" -> languageCode
+            )
 
-        val result = route(app, request).get
+          val result = route(app, request).get
 
-        status(result) mustBe OK
-
-        contentAsBytes(result) mustBe expectedBytes
+          status(result) mustBe NOT_FOUND
+        }
       }
-
-      "return the PDF when it exists - Welsh" in {
-        val expectedBytes = ByteString("a-pdf-document")
-
-        val pdf = storedPdf(notificationReference, Notification, isWelsh = true)
-
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(Notification),
-            eqTo(true)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(Some(pdf)))
-
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFNotification(saoSubscriptionId, notificationReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId"   -> UUID.randomUUID().toString,
-            "Accept-Language" -> "cy"
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe OK
-
-        contentAsBytes(result) mustBe expectedBytes
-      }
-
-      "return 404 when the PDF does not exist - English" in {
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(Notification),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(None))
-
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFNotification(saoSubscriptionId, notificationReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe NOT_FOUND
-      }
-
-      "return 404 when the PDF does not exist - Welsh" in {
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(notificationReference),
-            eqTo(Notification),
-            eqTo(true)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(None))
-
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFNotification(saoSubscriptionId, notificationReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId"   -> UUID.randomUUID().toString,
-            "Accept-Language" -> "cy"
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe NOT_FOUND
-      }
-    }
-
-    "getPDFCertificate" should {
-      "return the PDF when it exists" in {
-        val expectedBytes = ByteString("a-pdf-document")
-
-        val pdf = storedPdf(certificateReference, Certificate, isWelsh = false)
-
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(certificateReference),
-            eqTo(Certificate),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(Some(pdf)))
-
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFCertificate(saoSubscriptionId, certificateReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe OK
-
-        contentAsBytes(result) mustBe expectedBytes
-      }
-
-      "return 404 when the PDF does not exist" in {
-        when(
-          mockObjectStoreService.downloadSubmissionPdf(
-            eqTo(saoSubscriptionId),
-            eqTo(certificateReference),
-            eqTo(Certificate),
-            eqTo(false)
-          )(using any[HeaderCarrier])
-        ).thenReturn(Future.successful(None))
-
-        val request = FakeRequest(
-          "GET",
-          routes.PDFController
-            .getPDFCertificate(saoSubscriptionId, certificateReference)
-            .url
-        )
-          .withHeaders(
-            "correlationId" -> UUID.randomUUID().toString
-          )
-
-        val result = route(app, request).get
-
-        status(result) mustBe NOT_FOUND
-      }
-    }
+    })
   }
-
 }
